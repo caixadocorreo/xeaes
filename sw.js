@@ -1,5 +1,5 @@
-/* Service worker: permite abrir a app sen conexión. Rede primeiro (para recibir cambios) e copia gardada de reserva. */
-var VERSION = 'obradoiros-v3';
+/* Service worker: permite abrir a app sen conexión. Rede primeiro (revisando sempre se hai versión nova) e copia gardada de reserva. */
+var VERSION = 'obradoiros-v4';
 var ARQUIVOS = ['./', 'index.html', 'config.js', 'datos-exemplo.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', function(e){
@@ -13,7 +13,7 @@ self.addEventListener('activate', function(e){
 function rede(req){
   return new Promise(function(ok,ko){
     var t=setTimeout(function(){ ko(new Error('timeout')); },4000);
-    fetch(req).then(function(r){ clearTimeout(t); ok(r); }, function(er){ clearTimeout(t); ko(er); });
+    fetch(req.url,{cache:'no-cache'}).then(function(r){ clearTimeout(t); ok(r); }, function(er){ clearTimeout(t); ko(er); });
   });
 }
 self.addEventListener('fetch', function(e){
