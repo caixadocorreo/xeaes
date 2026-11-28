@@ -32,9 +32,10 @@ body{margin:0;background:var(--fondo);color:var(--tinta);
 #aviso-proba{background:var(--aviso);color:var(--aviso-tinta);padding:.5rem 1rem;font-size:.9rem;border-bottom:1px solid #e6d28a}
 main{max-width:720px;margin:0 auto;padding:1rem 1rem 1.5rem}
 .pe{background:#fff;border-top:1px solid var(--linha);padding:1.2rem 1rem calc(96px + env(safe-area-inset-bottom))}
-.pe div{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.pe img{height:44px;width:auto;display:block}
-@media (min-width:600px){.pe img{height:56px}}
+.pe div{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1.2rem}
+.pe img{display:block;height:auto;min-width:0;flex-basis:0}
+.pe img:first-child{flex-grow:3.5;max-width:196px}
+.pe img:last-child{flex-grow:2.36;max-width:132px}
 .ico{display:inline-flex;flex:none;color:var(--azul-escuro)}
 .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ico-num{background:var(--azul-escuro);color:#fff;border-radius:50%;font-weight:800;align-items:center;justify-content:center}
@@ -58,6 +59,11 @@ textarea{min-height:96px;resize:vertical}
 input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
 .boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.6rem 1.2rem;
   border:0;border-radius:10px;background:var(--azul);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.materiais{list-style:none;margin:0;padding:0}
+.materiais li{margin:.35rem 0}
+.materiais a{display:flex;align-items:center;gap:.6rem;min-height:48px;padding:.5rem .8rem;border:1px solid var(--linha);border-radius:10px;color:var(--azul-escuro);font-weight:600;text-decoration:none;background:#fff}
+.materiais a:hover{background:var(--azul-claro)}
+.materiais svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .boton:disabled{background:#8da4bb;cursor:default}
 .boton.segundo{background:#fff;color:var(--azul-escuro);border:2px solid var(--azul)}
 .ligazon{background:none;border:0;color:var(--azul-escuro);text-decoration:underline;font:inherit;cursor:pointer;padding:.5rem 0;min-height:44px}
@@ -242,7 +248,7 @@ function prepararPrograma(rows){
 function prepararObradoiros(rows){
   return rows.map(function(r,i){
     return { id:parseInt(r.id,10)||(i+1), nome:r.nome||('Obradoiro '+(i+1)), lugar:r.lugar||'', icona:r.icona||'',
-      obxectivos:r.obxectivos||'', contidos:r.contidos||'', actividades:r.actividades||'' };
+      obxectivos:r.obxectivos||'', contidos:r.contidos||'', materiais:r.materiais||r.actividades||'' };
   }).sort(function(a,b){ return a.id-b.id; });
 }
 function preparaParticipantes(rows){
@@ -280,7 +286,7 @@ function revalidarUsuario(){
 /* ---------- rotación (cadrado latino) ---------- */
 function numObradoiros(){ return E.obr.length || 5; }
 function obradoiroDe(grupo,rot){ return ((grupo-1+rot) % numObradoiros())+1; }
-function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', icona:'', obxectivos:'', contidos:'', actividades:'' }; }
+function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', icona:'', obxectivos:'', contidos:'', materiais:'' }; }
 function gruposExistentes(){
   var s={}; E.part.forEach(function(p){ s[p.grupo]=1; });
   var l=Object.keys(s).map(Number).sort(function(a,b){ return a-b; });
@@ -331,6 +337,42 @@ function bloque(texto){
   var ls=texto.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
   if(ls.length>1) return h('ul',{class:'lista'}, ls.map(function(x){ return h('li',null,x.replace(/^[-•*]\s*/,'')); }));
   return h('p',null,ls[0].replace(/^[-•*]\s*/,''));
+}
+function urlSegura(u){ u=String(u||'').trim(); return /^https?:\/\/\S+$/i.test(u)?u:''; }
+var ICO_DOC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>';
+function bloqueMateriais(texto){
+  if(!texto) return h('p',{class:'baleiro'},'Por completar');
+  var ls=texto.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  var ul=h('ul',{class:'materiais'});
+  ls.forEach(function(x){
+    x=x.replace(/^[-•*]\s*/,'');
+    var k=x.lastIndexOf('|'), nome=x, url='';
+    if(k>=0){ nome=x.slice(0,k).trim(); url=urlSegura(x.slice(k+1)); }
+    else if(urlSegura(x)){ url=x; nome='Abrir material'; }
+    var li=h('li');
+    if(url){
+      var a=h('a',{href:url,target:'_blank',rel:'noopener noreferrer'});
+      a.innerHTML=ICO_DOC; a.append(h('span',null,nome||'Abrir material'));
+      li.append(a);
+    } else li.append(h('span',null,x));
+    ul.append(li);
+  });
+  return ul;
+}
+/* aula virtual: fila da pestana info co título «Aula virtual» (ou Moodle) e a URL no texto */
+function aulaVirtual(){
+  var f=E.info.filter(function(i){ return /aula virtual|moodle/.test(norm(i.titulo)); })[0];
+  if(!f) return null;
+  var m=String(f.texto||'').match(/https?:\/\/\S+/);
+  if(!m) return null;
+  var resto=String(f.texto).replace(m[0],'').replace(/\s+/g,' ').trim();
+  return { titulo:f.titulo, url:m[0], nota:resto||'Accede coa túa conta de Moodle. Estás matriculado ou matriculada neste curso.' };
+}
+function tarxetaAula(){
+  var a=aulaVirtual(); if(!a) return null;
+  return h('section',{class:'tarxeta'},h('h3',null,a.titulo),
+    h('p',{class:'pequeno'},a.nota),
+    h('a',{class:'boton',href:a.url,target:'_blank',rel:'noopener noreferrer'},'Abrir a aula virtual'));
 }
 function cuenta(prefixo,ate){
   var e=h('div',{class:'cuenta','data-ate':String(ate),'data-pref':prefixo}); e.textContent=prefixo+duracion(ate-ahora()); return e;
@@ -414,6 +456,7 @@ function vistaInicio(){
   else if(s.tipo==='actual'){ v.append(tarxetaItem(s.actual,'actual')); if(s.seguinte) v.append(tarxetaItem(s.seguinte,'seguinte')); }
   else if(s.tipo==='pausa'){ v.append(h('section',{class:'tarxeta'},h('span',{class:'etiqueta'},'Pausa'),h('p',null,'Non hai ningunha actividade neste momento.'))); v.append(tarxetaItem(s.seguinte,'seguinte')); }
   else v.append(h('section',{class:'tarxeta'},h('h3',null,'Grazas pola participación'),h('p',null,'A actividade rematou.')));
+  var au=tarxetaAula(); if(au) v.append(au);
   return v;
 }
 function entrar(txt){
@@ -485,8 +528,8 @@ function vistaFicha(id){
   if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,id);
     if(q) v.append(h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},h('strong',null,'Cando fai o teu grupo este obradoiro'),
       h('span',null,q.titulo+' · '+diaTexto(q.ini)+', '+hhmm(q.ini)+'–'+hhmm(q.fin)))); }
-  [['Obxectivos',o.obxectivos],['Contidos',o.contidos],['Actividades',o.actividades]].forEach(function(s){
-    v.append(h('section',{class:'tarxeta'},h('h3',null,s[0]),bloque(s[1])));
+  [['Obxectivos',o.obxectivos],['Contidos',o.contidos],['Materiais',o.materiais]].forEach(function(s){
+    v.append(h('section',{class:'tarxeta'},h('h3',null,s[0]),s[0]==='Materiais'?bloqueMateriais(s[1]):bloque(s[1])));
   });
   return v;
 }
@@ -576,12 +619,15 @@ function vistaMural(){
 function etiquetaOrixe(o){ return {demo:'datos de exemplo',rede:'actualizados agora',cache:'gardados no móbil (sen conexión)',erro:'sen descargar'}[o]||o; }
 function vistaInfo(){
   var v=h('div'); v.append(titulo('Información'));
-  E.info.forEach(function(i){ v.append(h('section',{class:'tarxeta'},h('h3',null,i.titulo),i.texto?bloque(i.texto):null)); });
+  var au=tarxetaAula(), aulaFila=aulaVirtual();
+  E.info.forEach(function(i){
+    if(au && aulaFila && i.titulo===aulaFila.titulo && /aula virtual|moodle/.test(norm(i.titulo))){ v.append(au); au=null; return; }
+    v.append(h('section',{class:'tarxeta'},h('h3',null,i.titulo),i.texto?bloque(i.texto):null)); });
   var d=h('section',{class:'tarxeta'},h('h3',null,'Esta aplicación'));
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.4'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.5'));
   v.append(d);
   return v;
 }
