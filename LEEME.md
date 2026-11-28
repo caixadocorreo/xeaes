@@ -21,7 +21,8 @@
    - `programa`: `data` (AAAA-MM-DD), `inicio`, `fin` (HH:MM), `tipo`, `titulo`, `lugar`, `descricion`.
      `tipo` = `rotacion` para as quendas dos obradoiros, `xeral` para o resto, `pausa` para descansos.
      A orde das quendas `rotacion` no tempo é a que decide que obradoiro toca a cada grupo.
-   - `obradoiros`: `id` (1 a 5), `nome`, `lugar`, `obxectivos`, `contidos`, `actividades`.
+   - `obradoiros`: `id` (1 a 5), `nome`, `lugar`, `icona`, `obxectivos`, `contidos`, `actividades`.
+     `icona` admite: `estampacion`, `orientacion`, `patrimonio`, `plantas`, `xogo`. Se está baleira ou o nome non existe, móstrase o número do obradoiro.
      Se escribes varias liñas nunha cela, a app amósaas como lista.
    - `info`: `titulo`, `texto`.
 3. Publica cada pestana: *Ficheiro → Compartir → Publicar na web*, elixe a pestana e o formato

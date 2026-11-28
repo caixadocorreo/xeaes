@@ -30,7 +30,16 @@ body{margin:0;background:var(--fondo);color:var(--tinta);
 .cab .chips{margin-left:auto;display:flex;flex-direction:column;gap:.25rem;align-items:flex-end}
 .chip-estado{font-size:.75rem;background:#fff;color:var(--azul-escuro);border-radius:999px;padding:.1rem .6rem;font-weight:600;white-space:nowrap}
 #aviso-proba{background:var(--aviso);color:var(--aviso-tinta);padding:.5rem 1rem;font-size:.9rem;border-bottom:1px solid #e6d28a}
-main{max-width:720px;margin:0 auto;padding:1rem 1rem calc(96px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;padding:1rem 1rem 1.5rem}
+.pe{background:#fff;border-top:1px solid var(--linha);padding:1.2rem 1rem calc(96px + env(safe-area-inset-bottom))}
+.pe div{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.pe img{height:44px;width:auto;display:block}
+@media (min-width:600px){.pe img{height:56px}}
+.ico{display:inline-flex;flex:none;color:var(--azul-escuro)}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico-num{background:var(--azul-escuro);color:#fff;border-radius:50%;font-weight:800;align-items:center;justify-content:center}
+.obra.fila{align-items:center}
+
 main:focus{outline:none}
 h2{font-size:1.35rem;margin:.2rem 0 .8rem;line-height:1.25}
 h2:focus{outline:none}
@@ -97,6 +106,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 </header>
 <div id="aviso-proba" hidden>Datos de exemplo: a organización aínda non conectou os datos reais da actividade.</div>
 <main id="vista" tabindex="-1"></main>
+<footer class="pe"><div><img src="logo-xunta.svg" alt="Xunta de Galicia"><img src="logo-xacobeo.svg" alt="Xacobeo 2027"></div></footer>
 <nav class="pestanas" aria-label="Seccións">
   <a href="#/inicio" data-ruta="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</a>
   <a href="#/programa" data-ruta="programa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programa</a>
@@ -231,7 +241,7 @@ function prepararPrograma(rows){
 }
 function prepararObradoiros(rows){
   return rows.map(function(r,i){
-    return { id:parseInt(r.id,10)||(i+1), nome:r.nome||('Obradoiro '+(i+1)), lugar:r.lugar||'',
+    return { id:parseInt(r.id,10)||(i+1), nome:r.nome||('Obradoiro '+(i+1)), lugar:r.lugar||'', icona:r.icona||'',
       obxectivos:r.obxectivos||'', contidos:r.contidos||'', actividades:r.actividades||'' };
   }).sort(function(a,b){ return a.id-b.id; });
 }
@@ -270,7 +280,7 @@ function revalidarUsuario(){
 /* ---------- rotación (cadrado latino) ---------- */
 function numObradoiros(){ return E.obr.length || 5; }
 function obradoiroDe(grupo,rot){ return ((grupo-1+rot) % numObradoiros())+1; }
-function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', obxectivos:'', contidos:'', actividades:'' }; }
+function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', icona:'', obxectivos:'', contidos:'', actividades:'' }; }
 function gruposExistentes(){
   var s={}; E.part.forEach(function(p){ s[p.grupo]=1; });
   var l=Object.keys(s).map(Number).sort(function(a,b){ return a-b; });
@@ -288,6 +298,29 @@ function situacion(){
   return {tipo:'fin'};
 }
 function chaveSit(){ var s=situacion(); return s.tipo+(s.actual?s.actual.idx:'')+'-'+(s.seguinte?s.seguinte.idx:''); }
+
+/* ---------- iconas dos obradoiros (nome na columna «icona» da folla) ---------- */
+var ICONAS = {
+  estampacion:'<path d="M20 4C10 4 5 9 5 15c0 1.5.4 2.8 1 4 1.2.7 2.5 1 4 1 6 0 10-5 10-16z"/><path d="M6 19c3-4 6-7 10-10"/><path d="M3 22h18"/>',
+  orientacion:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  patrimonio:'<path d="M2 21V10l6-5 6 5v11"/><path d="M2 21h12"/><path d="M6 21v-5h4v5"/><circle cx="17" cy="14" r="3.2"/><path d="M19.4 16.4L22.5 20"/>',
+  plantas:'<path d="M12 21V11"/><path d="M12 13C12 8 8 6 4 6c0 5 3 7 8 7z"/><path d="M12 11c0-4 3-6 8-6 0 5-3 7-8 7"/><path d="M8 21h8"/>',
+  xogo:'<rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.3" fill="currentColor" stroke="none"/>'
+};
+function icono(o,tam,cor){
+  var n=norm(o.icona||''), e;
+  if(ICONAS[n]){
+    e=document.createElement('span'); e.className='ico';
+    e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONAS[n]+'</svg>';
+    if(cor) e.style.color=cor;
+  }else{
+    e=h('span',{class:'ico ico-num','aria-hidden':'true'},String(o.id));
+    e.style.fontSize=Math.round(tam*0.5)+'px';
+    if(cor) e.style.background=cor;
+  }
+  e.style.width=e.style.height=tam+'px';
+  return e;
+}
 
 /* ---------- compoñentes ---------- */
 function insignia(g,tam){
@@ -311,10 +344,13 @@ function lineaObradoiro(it){
   if(!E.usuario) return h('div',{class:'obra'}, h('strong',null,'Obradoiro segundo o teu grupo'),
     h('span',{class:'suave pequeno'},'Introduce o teu código no inicio para saber cal che toca.'));
   var id=obradoiroDe(E.usuario.grupo,it.rot), o=fichaObradoiro(id);
-  return h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},
-    h('strong',null,'O teu obradoiro: '+o.nome),
-    o.lugar?h('span',{class:'pequeno'},'Lugar: '+o.lugar):null,
-    h('div',null,h('a',{href:'#/obradoiro/'+id,class:'ligazon'},'Ver a ficha')));
+  var cor=corGrupo(E.usuario.grupo);
+  return h('div',{class:'obra fila',style:'border-left-color:'+cor},
+    icono(o,44,cor),
+    h('div',null,
+      h('strong',null,'O teu obradoiro: '+o.nome),
+      o.lugar?h('span',{class:'pequeno'},'Lugar: '+o.lugar):null,
+      h('div',null,h('a',{href:'#/obradoiro/'+id,class:'ligazon'},'Ver a ficha'))));
 }
 function tarxetaItem(it,rol){
   var t=ahora();
@@ -405,8 +441,9 @@ function vistaPrograma(){
     if(it.tipo==='xeral'&&it.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+it.lugar));
     if(it.tipo==='rotacion'){
       if(E.usuario){ var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
-        c.append(h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},h('strong',null,o.nome),
-          h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'))); }
+        var cg=corGrupo(E.usuario.grupo);
+        c.append(h('div',{class:'obra fila',style:'border-left-color:'+cg},icono(o,40,cg),
+          h('div',null,h('strong',null,o.nome),h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha')))); }
       else c.append(h('p',{class:'suave pequeno'},'Obradoiro segundo o grupo. Introduce o teu código no inicio.'));
     }
     if(it.descricion) c.append(h('p',{class:'pequeno'},it.descricion));
@@ -430,11 +467,12 @@ function vistaObradoiros(){
   var a=avisoDatos('obradoiros'); if(a) v.append(a);
   var lista=E.obr.length?E.obr:[1,2,3,4,5].map(fichaObradoiro);
   lista.forEach(function(o){
-    var c=h('section',{class:'tarxeta'},h('h3',null,o.nome));
-    if(o.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+o.lugar));
+    var corpo=h('div',{style:'min-width:0'},h('h3',null,o.nome));
+    var c=h('section',{class:'tarxeta fila'},icono(o,52),corpo);
+    if(o.lugar) corpo.append(h('div',{class:'pequeno'},'Lugar: '+o.lugar));
     if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,o.id);
-      if(q) c.append(h('div',{class:'pequeno suave'},'O teu grupo vai aquí na '+q.titulo.toLowerCase()+': '+diaTexto(q.ini).toLowerCase()+', '+hhmm(q.ini)+'–'+hhmm(q.fin))); }
-    c.append(h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'));
+      if(q) corpo.append(h('div',{class:'pequeno suave'},'O teu grupo vai aquí na '+q.titulo.toLowerCase()+': '+diaTexto(q.ini).toLowerCase()+', '+hhmm(q.ini)+'–'+hhmm(q.fin))); }
+    corpo.append(h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'));
     v.append(c);
   });
   return v;
@@ -442,7 +480,7 @@ function vistaObradoiros(){
 function vistaFicha(id){
   var o=fichaObradoiro(id), v=h('div');
   v.append(h('a',{href:'#/obradoiros',class:'ligazon'},'← Todos os obradoiros'));
-  v.append(titulo(o.nome));
+  v.append(h('div',{class:'fila',style:'margin:.2rem 0 .6rem'},icono(o,56),titulo(o.nome)));
   if(o.lugar) v.append(h('p',null,'Lugar: '+o.lugar));
   if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,id);
     if(q) v.append(h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},h('strong',null,'Cando fai o teu grupo este obradoiro'),
@@ -543,7 +581,7 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.3'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.4'));
   v.append(d);
   return v;
 }
