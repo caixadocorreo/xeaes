@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Educación ambiental sen papel</title>
+<meta name="theme-color" content="#0b5cab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+:root{
+  --azul:#0b5cab; --azul-escuro:#08427a; --azul-claro:#e3eefa;
+  --fondo:#f3f6f9; --tinta:#14212e; --suave:#46586a; --linha:#d3dde6; --branco:#fff;
+  --aviso:#fff3cd; --aviso-tinta:#5c4400; --erro:#b3261e; --ok:#1f7a3f;
+  --raio:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.saltar{position:absolute;left:-999px;top:0;background:var(--branco);padding:.6rem 1rem;z-index:50}
+.saltar:focus{left:0}
+.cab{background:var(--azul);color:#fff;display:flex;align-items:center;gap:.75rem;
+  padding:.7rem 1rem;padding-top:calc(.7rem + env(safe-area-inset-top))}
+.cab img{height:40px;width:auto;max-width:90px;background:#fff;border-radius:8px;padding:3px}
+.cab h1{font-size:1.1rem;line-height:1.2;margin:0}
+.cab p{margin:0;font-size:.85rem;opacity:.95}
+.cab .chips{margin-left:auto;display:flex;flex-direction:column;gap:.25rem;align-items:flex-end}
+.chip-estado{font-size:.75rem;background:#fff;color:var(--azul-escuro);border-radius:999px;padding:.1rem .6rem;font-weight:600;white-space:nowrap}
+#aviso-proba{background:var(--aviso);color:var(--aviso-tinta);padding:.5rem 1rem;font-size:.9rem;border-bottom:1px solid #e6d28a}
+main{max-width:720px;margin:0 auto;padding:1rem 1rem calc(96px + env(safe-area-inset-bottom))}
+main:focus{outline:none}
+h2{font-size:1.35rem;margin:.2rem 0 .8rem;line-height:1.25}
+h2:focus{outline:none}
+h3{font-size:1.05rem;margin:0 0 .3rem}
+.tarxeta{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);padding:1rem;margin:0 0 .9rem;box-shadow:0 1px 2px rgba(20,33,46,.05)}
+.tarxeta.actual{border:2px solid var(--azul);background:#fbfdff}
+.etiqueta{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--azul-escuro);background:var(--azul-claro);border-radius:6px;padding:.1rem .5rem;margin-bottom:.4rem}
+.etiqueta.agora{background:var(--azul);color:#fff}
+.suave{color:var(--suave)}
+.pequeno{font-size:.88rem}
+.baleiro{color:var(--suave);font-style:italic}
+label{display:block;font-weight:600;margin-bottom:.3rem}
+input[type=text],textarea{width:100%;font:inherit;padding:.7rem .8rem;border:2px solid #9fb0c0;border-radius:10px;background:#fff;color:var(--tinta)}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.6rem 1.2rem;
+  border:0;border-radius:10px;background:var(--azul);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.boton:disabled{background:#8da4bb;cursor:default}
+.boton.segundo{background:#fff;color:var(--azul-escuro);border:2px solid var(--azul)}
+.ligazon{background:none;border:0;color:var(--azul-escuro);text-decoration:underline;font:inherit;cursor:pointer;padding:.5rem 0;min-height:44px}
+.erro{color:var(--erro);font-weight:600;margin:.5rem 0 0}
+.ok{color:var(--ok);font-weight:600;margin:.5rem 0 0}
+.fila{display:flex;gap:.8rem;align-items:center}
+.insignia{flex:none;width:64px;height:64px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:1.9rem;font-weight:800}
+.chip-grupo{display:inline-block;color:#fff;font-weight:700;font-size:.8rem;border-radius:999px;padding:.05rem .6rem}
+.cuenta{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--azul-escuro);margin:.3rem 0}
+.barra{height:8px;background:var(--azul-claro);border-radius:99px;overflow:hidden;margin:.4rem 0}
+.barra>span{display:block;height:100%;background:var(--azul);width:0}
+.obra{border-left:6px solid var(--azul);background:var(--azul-claro);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0}
+.obra strong{display:block}
+ul.lista{margin:.2rem 0 .4rem;padding-left:1.2rem}
+.dia{font-size:1.05rem;margin:1.2rem 0 .5rem;color:var(--azul-escuro)}
+.hora{font-weight:700;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--linha);padding:.4rem .5rem;text-align:center}
+th{background:var(--azul-claro)}
+tr.meu td,tr.meu th{background:#fff7d6;font-weight:700}
+.rolda{overflow-x:auto}
+details{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);padding:.6rem 1rem;margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.achega{border-bottom:1px solid var(--linha);padding:.7rem 0}
+.achega:last-child{border-bottom:0}
+.achega p{margin:.3rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pestanas{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);display:flex;
+  padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.pestanas a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:60px;text-decoration:none;color:var(--suave);font-size:.72rem;font-weight:600}
+.pestanas a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pestanas a[aria-current=page]{color:var(--azul);box-shadow:inset 0 3px 0 var(--azul)}
+@media (prefers-reduced-motion:no-preference){.barra>span{transition:width .6s linear}}
+</style>
+</head>
+<body>
+<a class="saltar" href="#vista">Saltar ao contido</a>
+<header class="cab">
+  <img id="logo" src="logo.svg" alt="" onerror="this.remove()">
+  <div><h1 id="tit"></h1><p id="subtit"></p></div>
+  <div class="chips">
+    <span class="chip-estado" id="chip-rede" hidden>Sen conexión</span>
+    <span class="chip-estado" id="chip-sim" hidden></span>
+  </div>
+</header>
+<div id="aviso-proba" hidden>Datos de exemplo: a organización aínda non conectou os datos reais da actividade.</div>
+<main id="vista" tabindex="-1"></main>
+<nav class="pestanas" aria-label="Seccións">
+  <a href="#/inicio" data-ruta="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</a>
+  <a href="#/programa" data-ruta="programa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programa</a>
+  <a href="#/obradoiros" data-ruta="obradoiros"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Obradoiros</a>
+  <a href="#/mural" data-ruta="mural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Mural</a>
+  <a href="#/info" data-ruta="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</a>
+</nav>
+
+<script src="config.js"></script>
+<script src="datos-exemplo.js"></script>
+<script>
+(function(){
+'use strict';
+var CFG = window.CONFIG || {};
+var URLS = CFG.urls || {};
+var DEMO = window.DATOS_EXEMPLO || {};
+var DIAS = ['domingo','luns','martes','mércores','xoves','venres','sábado'];
+var MESES = ['xaneiro','febreiro','marzo','abril','maio','xuño','xullo','agosto','setembro','outubro','novembro','decembro'];
+var COR = ['#1f7a3f','#0b5cab','#b45309','#7b3fa0','#b3263e','#00796b','#5d4037','#455a64'];
+var corGrupo = function(g){ return COR[((parseInt(g,10)||1)-1) % COR.length]; };
+
+/* ---------- utilidades ---------- */
+function $(s,r){ return (r||document).querySelector(s); }
+var alm = {
+  ler:function(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  gardar:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+  borrar:function(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function h(tag,attrs){
+  var e=document.createElement(tag);
+  if(attrs){ for(var k in attrs){ var v=attrs[k]; if(v==null||v===false) continue;
+    if(k==='class') e.className=v;
+    else if(k.slice(0,2)==='on') e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k, v===true?'':v); } }
+  for(var i=2;i<arguments.length;i++){ add(e,arguments[i]); }
+  return e;
+}
+function add(e,c){
+  if(c==null||c===false) return;
+  if(Array.isArray(c)){ c.forEach(function(x){ add(e,x); }); return; }
+  e.appendChild(c.nodeType?c:document.createTextNode(String(c)));
+}
+var norm = function(s){ return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(); };
+var clave = function(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/([A-Z])0+(\d)/g,'$1$2'); };
+var p2 = function(n){ return (n<10?'0':'')+n; };
+var hhmm = function(d){ return p2(d.getHours())+':'+p2(d.getMinutes()); };
+function diaTexto(d){
+  var t = DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()];
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function mismoDia(a,b){ return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+function duracion(ms){
+  if(ms<0) ms=0;
+  var s=Math.floor(ms/1000), d=Math.floor(s/86400), hh=Math.floor((s%86400)/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  if(d>0) return d+' d '+hh+' h';
+  if(hh>0) return hh+' h '+p2(m)+' min';
+  return p2(m)+' min '+p2(ss)+' s';
+}
+
+/* ---------- hora (con simulación para probar: ?simular=2026-12-04T17:30) ---------- */
+var desfase = 0, simulando = false;
+(function(){
+  var q = new URLSearchParams(location.search).get('simular');
+  var m = q && q.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if(m){ desfase = new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime() - Date.now(); simulando = true; }
+})();
+var ahora = function(){ return Date.now()+desfase; };
+
+/* ---------- CSV ---------- */
+function parseCSV(t){
+  var filas=[], f=[], c='', q=false; t=t.replace(/^﻿/,'');
+  for(var i=0;i<t.length;i++){
+    var ch=t[i];
+    if(q){ if(ch==='"'){ if(t[i+1]==='"'){ c+='"'; i++; } else q=false; } else c+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ f.push(c); c=''; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; f.push(c); c=''; filas.push(f); f=[]; }
+    else c+=ch;
+  }
+  if(c!==''||f.length){ f.push(c); filas.push(f); }
+  return filas.filter(function(r){ return r.some(function(x){ return x.trim()!==''; }); });
+}
+function obxectos(filas){
+  if(!filas.length) return [];
+  var cab = filas[0].map(norm);
+  return filas.slice(1).map(function(r){ var o={}; cab.forEach(function(k,i){ o[k]=(r[i]||'').trim(); }); return o; });
+}
+
+/* ---------- datos ---------- */
+var E = { part:[], prog:[], obr:[], info:[], orixe:{}, usuario:alm.ler('usuario',null),
+  mural:{orixe:'',posts:[]}, chaveSit:'', avisoUsuario:'', cargado:false };
+
+async function cargar(nome){
+  var url = URLS[nome];
+  if(!url) return { rows:(DEMO[nome]||[]), orixe:'demo' };
+  try{
+    var r = await fetch(url,{cache:'no-store'});
+    if(!r.ok) throw new Error('http '+r.status);
+    var filas = parseCSV(await r.text());
+    alm.gardar('cache_'+nome, filas);
+    return { rows:obxectos(filas), orixe:'rede' };
+  }catch(e){
+    var c = alm.ler('cache_'+nome,null);
+    if(c) return { rows:obxectos(c), orixe:'cache' };
+    return { rows:[], orixe:'erro' };
+  }
+}
+function parseData(s){
+  var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return [+m[1],+m[2],+m[3]];
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return [+m[3],+m[2],+m[1]];
+  return null;
+}
+function parseHora(s){ var m=String(s).match(/^(\d{1,2}):(\d{2})/); return m?[+m[1],+m[2]]:null; }
+function tipoDe(s){
+  var n=norm(s);
+  if(/^(rot|obrad|quenda)/.test(n)) return 'rotacion';
+  if(/^(paus|desc)/.test(n)) return 'pausa';
+  return 'xeral';
+}
+function prepararPrograma(rows){
+  var its=[];
+  rows.forEach(function(r){
+    var d=parseData(r.data||''), a=parseHora(r.inicio||''), b=parseHora(r.fin||'');
+    if(!d||!a||!b) return;
+    var ini=new Date(d[0],d[1]-1,d[2],a[0],a[1]), fin=new Date(d[0],d[1]-1,d[2],b[0],b[1]);
+    if(fin<=ini) return;
+    its.push({ ini:ini, fin:fin, tipo:tipoDe(r.tipo), titulo:r.titulo||'Sen título', lugar:r.lugar||'', descricion:r.descricion||'' });
+  });
+  its.sort(function(x,y){ return x.ini-y.ini; });
+  var k=0; its.forEach(function(it,i){ it.idx=i; if(it.tipo==='rotacion') it.rot=k++; });
+  return its;
+}
+function prepararObradoiros(rows){
+  return rows.map(function(r,i){
+    return { id:parseInt(r.id,10)||(i+1), nome:r.nome||('Obradoiro '+(i+1)), lugar:r.lugar||'',
+      obxectivos:r.obxectivos||'', contidos:r.contidos||'', actividades:r.actividades||'' };
+  }).sort(function(a,b){ return a.id-b.id; });
+}
+function preparaParticipantes(rows){
+  var vistos={}, out=[];
+  rows.forEach(function(r){
+    var g=parseInt(r.grupo,10), k=clave(r.codigo);
+    if(!k||!g||vistos[k]) return; vistos[k]=1;
+    out.push({ codigo:r.codigo.trim(), grupo:g, k:k });
+  });
+  return out;
+}
+
+async function cargarTodo(){
+  var nomes=['participantes','programa','obradoiros','info'];
+  var res = await Promise.all(nomes.map(cargar));
+  var R={}; nomes.forEach(function(n,i){ R[n]=res[i]; E.orixe[n]=res[i].orixe; });
+  E.part = preparaParticipantes(R.participantes.rows);
+  E.prog = prepararPrograma(R.programa.rows);
+  E.obr  = prepararObradoiros(R.obradoiros.rows);
+  E.info = R.info.rows.filter(function(r){ return r.titulo||r.texto; });
+  E.cargado=true;
+  revalidarUsuario();
+  actualizarCabeceira();
+  render(false);
+}
+function revalidarUsuario(){
+  if(!E.usuario) return;
+  if(E.orixe.participantes==='erro' || !E.part.length) return;
+  var k=clave(E.usuario.codigo);
+  var p=E.part.filter(function(x){ return x.k===k; })[0];
+  if(p){ E.usuario={codigo:p.codigo,grupo:p.grupo}; alm.gardar('usuario',E.usuario); }
+  else{ E.usuario=null; alm.borrar('usuario'); E.avisoUsuario='O teu código xa non está na lista da organización. Introdúceo de novo ou consulta coa organización.'; }
+}
+
+/* ---------- rotación (cadrado latino) ---------- */
+function numObradoiros(){ return E.obr.length || 5; }
+function obradoiroDe(grupo,rot){ return ((grupo-1+rot) % numObradoiros())+1; }
+function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', obxectivos:'', contidos:'', actividades:'' }; }
+function gruposExistentes(){
+  var s={}; E.part.forEach(function(p){ s[p.grupo]=1; });
+  var l=Object.keys(s).map(Number).sort(function(a,b){ return a-b; });
+  return l.length?l:[1,2,3,4,5];
+}
+function quendas(){ return E.prog.filter(function(i){ return i.tipo==='rotacion'; }); }
+
+function situacion(){
+  var t=ahora(), its=E.prog;
+  if(!its.length) return {tipo:'sen'};
+  var actual=its.filter(function(i){ return i.ini.getTime()<=t && t<i.fin.getTime(); })[0];
+  var seguinte=its.filter(function(i){ return i.ini.getTime()>t; })[0];
+  if(actual) return {tipo:'actual',actual:actual,seguinte:seguinte};
+  if(seguinte) return {tipo:(t<its[0].ini.getTime()?'antes':'pausa'),seguinte:seguinte};
+  return {tipo:'fin'};
+}
+function chaveSit(){ var s=situacion(); return s.tipo+(s.actual?s.actual.idx:'')+'-'+(s.seguinte?s.seguinte.idx:''); }
+
+/* ---------- compoñentes ---------- */
+function insignia(g,tam){
+  return h('span',{class:'chip-grupo',style:'background:'+corGrupo(g),'aria-label':'Grupo '+g}, 'Grupo '+g);
+}
+function bloque(texto){
+  if(!texto) return h('p',{class:'baleiro'},'Por completar');
+  var ls=texto.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  if(ls.length>1) return h('ul',{class:'lista'}, ls.map(function(x){ return h('li',null,x.replace(/^[-•*]\s*/,'')); }));
+  return h('p',null,ls[0].replace(/^[-•*]\s*/,''));
+}
+function cuenta(prefixo,ate){
+  var e=h('div',{class:'cuenta','data-ate':String(ate),'data-pref':prefixo}); e.textContent=prefixo+duracion(ate-ahora()); return e;
+}
+function quendaDoGrupo(grupo,id){
+  var q=quendas();
+  for(var i=0;i<q.length;i++){ if(obradoiroDe(grupo,q[i].rot)===id) return q[i]; }
+  return null;
+}
+function lineaObradoiro(it){
+  if(!E.usuario) return h('div',{class:'obra'}, h('strong',null,'Obradoiro segundo o teu grupo'),
+    h('span',{class:'suave pequeno'},'Introduce o teu código no inicio para saber cal che toca.'));
+  var id=obradoiroDe(E.usuario.grupo,it.rot), o=fichaObradoiro(id);
+  return h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},
+    h('strong',null,'O teu obradoiro: '+o.nome),
+    o.lugar?h('span',{class:'pequeno'},'Lugar: '+o.lugar):null,
+    h('div',null,h('a',{href:'#/obradoiro/'+id,class:'ligazon'},'Ver a ficha')));
+}
+function tarxetaItem(it,rol){
+  var t=ahora();
+  var c=h('section',{class:'tarxeta'+(rol==='actual'?' actual':'')});
+  c.append(h('span',{class:'etiqueta'+(rol==='actual'?' agora':'')}, rol==='actual'?'Agora':'Seguinte'));
+  c.append(h('h3',null,it.titulo));
+  c.append(h('div',{class:'suave'}, diaTexto(it.ini)+' · ', h('span',{class:'hora'},hhmm(it.ini)+'–'+hhmm(it.fin))));
+  if(it.tipo==='xeral' && it.lugar) c.append(h('div',null,'Lugar: '+it.lugar));
+  if(it.tipo==='rotacion') c.append(lineaObradoiro(it));
+  if(it.descricion) c.append(h('p',{class:'pequeno'},it.descricion));
+  if(rol==='actual'){
+    c.append(cuenta('Quedan ',it.fin.getTime()));
+    var pr=Math.max(0,Math.min(100,(t-it.ini.getTime())/(it.fin-it.ini)*100));
+    c.append(h('div',{class:'barra','aria-hidden':'true'},h('span',{'data-ini':String(it.ini.getTime()),'data-fin':String(it.fin.getTime()),style:'width:'+pr+'%'})));
+  }else{
+    c.append(cuenta('Comeza en ',it.ini.getTime()));
+  }
+  return c;
+}
+function titulo(txt){ return h('h2',{tabindex:'-1',class:'tit-vista'},txt); }
+function avisoDatos(nome){
+  if(E.orixe[nome]==='erro') return h('div',{class:'tarxeta'},h('p',{class:'erro',role:'alert'},'Aínda non se puideron descargar os datos. Conéctate unha vez a internet e volve abrir a aplicación.'));
+  return null;
+}
+
+/* ---------- vistas ---------- */
+function vistaInicio(){
+  var v=h('div'); v.append(titulo('Inicio'));
+  if(E.avisoUsuario){ v.append(h('p',{class:'erro',role:'alert'},E.avisoUsuario)); }
+  if(!E.usuario){
+    var erro=h('p',{class:'erro',role:'alert'});
+    var inp=h('input',{type:'text',id:'codigo',autocomplete:'off',autocapitalize:'characters',spellcheck:'false',placeholder:'Exemplo: ECO-07'});
+    var f=h('form',{onsubmit:function(ev){
+      ev.preventDefault(); var m=entrar(inp.value);
+      if(m){ erro.textContent=m; inp.focus(); } else { E.avisoUsuario=''; render(true); }
+    }},
+      h('label',{for:'codigo'},'O teu código'),
+      inp,
+      h('p',{class:'suave pequeno'},'Recibirás o código por correo ou á túa chegada ao recinto.'),
+      erro,
+      h('button',{class:'boton',type:'submit'},'Entrar'));
+    v.append(h('section',{class:'tarxeta'},h('h3',null,'Entra co teu código'),f));
+  }else{
+    var g=E.usuario.grupo;
+    v.append(h('section',{class:'tarxeta'},h('div',{class:'fila'},
+      h('span',{class:'insignia',style:'background:'+corGrupo(g),'aria-hidden':'true'},String(g)),
+      h('div',null,h('h3',{style:'margin:0'},'O teu grupo: Grupo '+g),h('div',{class:'suave pequeno'},'Código '+E.usuario.codigo),
+        h('button',{class:'ligazon',type:'button',onclick:function(){ if(confirm('Queres cambiar de código?')){ E.usuario=null; alm.borrar('usuario'); render(true); } }},'Cambiar código')))));
+  }
+  var a=avisoDatos('programa'); if(a) v.append(a);
+  var s=situacion();
+  if(s.tipo==='sen'){ if(!a) v.append(h('div',{class:'tarxeta'},h('p',{class:'baleiro'},'O programa aínda non está publicado.'))); }
+  else if(s.tipo==='antes'){
+    v.append(h('section',{class:'tarxeta'},h('span',{class:'etiqueta'},'Preparados'),h('h3',null,'A actividade comeza o '+diaTexto(s.seguinte.ini).toLowerCase()+' ás '+hhmm(s.seguinte.ini)),cuenta('Faltan ',s.seguinte.ini.getTime())));
+    v.append(tarxetaItem(s.seguinte,'seguinte'));
+  }
+  else if(s.tipo==='actual'){ v.append(tarxetaItem(s.actual,'actual')); if(s.seguinte) v.append(tarxetaItem(s.seguinte,'seguinte')); }
+  else if(s.tipo==='pausa'){ v.append(h('section',{class:'tarxeta'},h('span',{class:'etiqueta'},'Pausa'),h('p',null,'Non hai ningunha actividade neste momento.'))); v.append(tarxetaItem(s.seguinte,'seguinte')); }
+  else v.append(h('section',{class:'tarxeta'},h('h3',null,'Grazas pola participación'),h('p',null,'A actividade rematou.')));
+  return v;
+}
+function entrar(txt){
+  var k=clave(txt);
+  if(!k) return 'Escribe o teu código.';
+  if(E.orixe.participantes==='erro'||!E.part.length) return 'Aínda non se descargou a lista de códigos. Conéctate a internet e inténtao de novo.';
+  var p=E.part.filter(function(x){ return x.k===k; })[0];
+  if(!p) return 'Non atopamos ese código. Revisa que o escribises ben ou consulta coa organización.';
+  E.usuario={codigo:p.codigo,grupo:p.grupo}; alm.gardar('usuario',E.usuario); return null;
+}
+
+function vistaPrograma(){
+  var v=h('div'); v.append(titulo('Programa'));
+  var a=avisoDatos('programa'); if(a) v.append(a);
+  if(!E.prog.length && !a) v.append(h('div',{class:'tarxeta'},h('p',{class:'baleiro'},'O programa aínda non está publicado.')));
+  var t=ahora(), ultimo=null;
+  E.prog.forEach(function(it){
+    if(!ultimo||!mismoDia(ultimo,it.ini)) v.append(h('h3',{class:'dia'},diaTexto(it.ini)));
+    ultimo=it.ini;
+    var actual=it.ini.getTime()<=t&&t<it.fin.getTime();
+    var c=h('section',{class:'tarxeta'+(actual?' actual':'')});
+    if(actual) c.append(h('span',{class:'etiqueta agora'},'Agora'));
+    c.append(h('div',null,h('span',{class:'hora'},hhmm(it.ini)+'–'+hhmm(it.fin))));
+    c.append(h('h3',null,it.titulo));
+    if(it.tipo==='xeral'&&it.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+it.lugar));
+    if(it.tipo==='rotacion'){
+      if(E.usuario){ var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
+        c.append(h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},h('strong',null,o.nome),
+          h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'))); }
+      else c.append(h('p',{class:'suave pequeno'},'Obradoiro segundo o grupo. Introduce o teu código no inicio.'));
+    }
+    if(it.descricion) c.append(h('p',{class:'pequeno'},it.descricion));
+    v.append(c);
+  });
+  var q=quendas();
+  if(q.length){
+    var grupos=gruposExistentes();
+    var cab=h('tr',null,h('th',{scope:'col'},'Grupo'),q.map(function(x,i){ return h('th',{scope:'col'},'Q'+(i+1),h('br'),h('span',{class:'pequeno'},p2(x.ini.getDate())+'/'+p2(x.ini.getMonth()+1)+' '+hhmm(x.ini))); }));
+    var filas=grupos.map(function(g){
+      return h('tr',{class:(E.usuario&&E.usuario.grupo===g)?'meu':null},h('th',{scope:'row'},'G'+g),q.map(function(x){ return h('td',null,'O'+obradoiroDe(g,x.rot)); }));
+    });
+    v.append(h('details',null,h('summary',null,'Cadro de rotación de todos os grupos'),
+      h('div',{class:'rolda'},h('table',null,h('caption',{class:'pequeno suave'},'G = grupo, Q = quenda, O = obradoiro'),h('thead',null,cab),h('tbody',null,filas)))));
+  }
+  return v;
+}
+
+function vistaObradoiros(){
+  var v=h('div'); v.append(titulo('Obradoiros'));
+  var a=avisoDatos('obradoiros'); if(a) v.append(a);
+  var lista=E.obr.length?E.obr:[1,2,3,4,5].map(fichaObradoiro);
+  lista.forEach(function(o){
+    var c=h('section',{class:'tarxeta'},h('h3',null,o.nome));
+    if(o.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+o.lugar));
+    if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,o.id);
+      if(q) c.append(h('div',{class:'pequeno suave'},'O teu grupo vai aquí na '+q.titulo.toLowerCase()+': '+diaTexto(q.ini).toLowerCase()+', '+hhmm(q.ini)+'–'+hhmm(q.fin))); }
+    c.append(h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'));
+    v.append(c);
+  });
+  return v;
+}
+function vistaFicha(id){
+  var o=fichaObradoiro(id), v=h('div');
+  v.append(h('a',{href:'#/obradoiros',class:'ligazon'},'← Todos os obradoiros'));
+  v.append(titulo(o.nome));
+  if(o.lugar) v.append(h('p',null,'Lugar: '+o.lugar));
+  if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,id);
+    if(q) v.append(h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},h('strong',null,'Cando fai o teu grupo este obradoiro'),
+      h('span',null,q.titulo+' · '+diaTexto(q.ini)+', '+hhmm(q.ini)+'–'+hhmm(q.fin)))); }
+  [['Obxectivos',o.obxectivos],['Contidos',o.contidos],['Actividades',o.actividades]].forEach(function(s){
+    v.append(h('section',{class:'tarxeta'},h('h3',null,s[0]),bloque(s[1])));
+  });
+  return v;
+}
+
+/* ---------- mural ---------- */
+function horaCelda(s){
+  var m=String(s||'').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*$/); return m?p2(+m[1])+':'+m[2]:'';
+}
+function postsDeFilas(filas){
+  if(!filas.length) return [];
+  var cab=filas[0].map(norm);
+  var iG=cab.findIndex(function(x){ return x.indexOf('grupo')>=0; });
+  var iT=cab.findIndex(function(x){ return /texto|achega|mensaxe|mensaje|comentario/.test(x); });
+  var iA=cab.findIndex(function(x){ return x.indexOf('agochar')>=0||x.indexOf('ocultar')>=0; });
+  if(iG<0) iG=1; if(iT<0) iT=2;
+  return filas.slice(1).filter(function(r){ return (r[iT]||'').trim() && !(iA>=0 && (r[iA]||'').trim()); })
+    .map(function(r){ return { hora:horaCelda(r[0]), grupo:parseInt((r[iG]||'').replace(/\D/g,''),10)||0, texto:r[iT].trim() }; }).reverse();
+}
+async function cargarMural(){
+  var url=URLS.mural;
+  if(!url){ E.mural={orixe:'demo',posts:(DEMO.mural||[]).map(function(m){ return {hora:m.hora||'',grupo:parseInt(m.grupo,10)||0,texto:m.texto}; })}; return; }
+  try{
+    var r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error('http');
+    var filas=parseCSV(await r.text()); alm.gardar('cache_mural',filas);
+    E.mural={orixe:'rede',posts:postsDeFilas(filas)};
+  }catch(e){
+    var c=alm.ler('cache_mural',null);
+    E.mural=c?{orixe:'cache',posts:postsDeFilas(c)}:{orixe:'erro',posts:[]};
+  }
+}
+function postsVisibles(){
+  var propios=alm.ler('mural_propio',[]);
+  var existentes={}; E.mural.posts.forEach(function(p){ existentes[p.texto]=1; });
+  var novos=propios.filter(function(p){ return !existentes[p.texto]; }).map(function(p){ return {hora:hhmm(new Date(p.t)),grupo:p.grupo,texto:p.texto}; });
+  return novos.concat(E.mural.posts);
+}
+function pintarMural(){
+  var cont=$('#lista-mural'); if(!cont) return;
+  cont.replaceChildren();
+  var ps=postsVisibles();
+  if(E.mural.orixe==='erro') cont.append(h('p',{class:'erro',role:'alert'},'Non se puido cargar o mural. Revisa a conexión.'));
+  else if(!ps.length) cont.append(h('p',{class:'baleiro'},'Aínda non hai achegas. Sé o primeiro grupo en publicar.'));
+  ps.forEach(function(p){
+    cont.append(h('article',{class:'achega'},
+      h('div',null,p.grupo?insignia(p.grupo):h('span',{class:'suave pequeno'},'Sen grupo'),' ',h('span',{class:'suave pequeno'},p.hora)),
+      h('p',null,p.texto)));
+  });
+}
+async function publicar(texto){
+  var f=CFG.formulario||{};
+  if(f.url){
+    if(!f.campoGrupo||!f.campoTexto) throw new Error('config');
+    var b=new URLSearchParams(); b.set(f.campoGrupo,'Grupo '+E.usuario.grupo); b.set(f.campoTexto,texto);
+    await fetch(f.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b});
+  }
+  var propios=alm.ler('mural_propio',[]); propios.unshift({grupo:E.usuario.grupo,texto:texto,t:Date.now()});
+  alm.gardar('mural_propio',propios.slice(0,50));
+}
+function vistaMural(){
+  var v=h('div'); v.append(titulo('Mural colaborativo'));
+  v.append(h('p',{class:'suave'},'Comparte un compromiso, unha idea ou unha reflexión coas persoas de todos os grupos.'));
+  if(!(CFG.formulario&&CFG.formulario.url)) v.append(h('p',{class:'pequeno',style:'background:var(--aviso);color:var(--aviso-tinta);padding:.5rem .7rem;border-radius:8px'},'Modo proba: as achegas só se ven neste móbil.'));
+  var estado=h('p',{role:'status'});
+  if(!E.usuario){
+    v.append(h('section',{class:'tarxeta'},h('p',null,'Para publicar, introduce primeiro o teu código no inicio.'),h('a',{href:'#/inicio',class:'boton segundo'},'Ir ao inicio')));
+  }else{
+    var ta=h('textarea',{id:'texto-mural',maxlength:'280'});
+    var cont=h('span',{class:'suave pequeno'},'0 / 280');
+    var bt=h('button',{class:'boton',type:'submit'},'Publicar');
+    ta.addEventListener('input',function(){ cont.textContent=ta.value.length+' / 280'; });
+    v.append(h('form',{class:'tarxeta',onsubmit:async function(ev){
+      ev.preventDefault(); var t=ta.value.trim(); if(!t){ estado.className='erro'; estado.textContent='Escribe algo antes de publicar.'; ta.focus(); return; }
+      bt.disabled=true; estado.className='suave'; estado.textContent='Enviando…';
+      try{ await publicar(t); ta.value=''; cont.textContent='0 / 280'; estado.className='ok'; estado.textContent='Publicado. Pode tardar uns minutos en verse nos outros móbiles.'; pintarMural();
+        setTimeout(function(){ bt.disabled=false; },8000); }
+      catch(e){ estado.className='erro'; estado.textContent='Non se puido enviar. Revisa a conexión; o texto consérvase para que o intentes de novo.'; bt.disabled=false; }
+    }},
+      h('label',{for:'texto-mural'},'A achega do Grupo '+E.usuario.grupo),ta,h('div',null,cont),h('div',null,bt),estado));
+  }
+  v.append(h('div',{class:'fila',style:'justify-content:space-between;margin:.6rem 0'},h('h3',{style:'margin:0'},'Achegas'),
+    h('button',{class:'boton segundo',type:'button',onclick:async function(){ await cargarMural(); pintarMural(); }},'Actualizar')));
+  v.append(h('div',{id:'lista-mural','aria-live':'polite'}));
+  return v;
+}
+
+/* ---------- info ---------- */
+function etiquetaOrixe(o){ return {demo:'datos de exemplo',rede:'actualizados agora',cache:'gardados no móbil (sen conexión)',erro:'sen descargar'}[o]||o; }
+function vistaInfo(){
+  var v=h('div'); v.append(titulo('Información'));
+  E.info.forEach(function(i){ v.append(h('section',{class:'tarxeta'},h('h3',null,i.titulo),i.texto?bloque(i.texto):null)); });
+  var d=h('section',{class:'tarxeta'},h('h3',null,'Esta aplicación'));
+  d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
+  d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
+  d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.1'));
+  v.append(d);
+  return v;
+}
+
+/* ---------- router ---------- */
+function ruta(){ var s=location.hash.replace(/^#\/?/,'')||'inicio'; var p=s.split('/'); return {a:p[0],b:p[1]}; }
+function render(enfocar){
+  var r=ruta(), cont=$('#vista'), nodo;
+  if(!E.cargado){ nodo=h('div',null,titulo('Cargando…')); r.a=r.a||'inicio'; }
+  else switch(r.a){
+    case 'programa': nodo=vistaPrograma(); break;
+    case 'obradoiros': nodo=vistaObradoiros(); break;
+    case 'obradoiro': nodo=vistaFicha(parseInt(r.b,10)||1); break;
+    case 'mural': nodo=vistaMural(); break;
+    case 'info': nodo=vistaInfo(); break;
+    default: r.a='inicio'; nodo=vistaInicio();
+  }
+  cont.replaceChildren(nodo);
+  var activa = r.a==='obradoiro'?'obradoiros':r.a;
+  document.querySelectorAll('.pestanas a').forEach(function(a){
+    if(a.getAttribute('data-ruta')===activa) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  E.chaveSit=chaveSit();
+  if(r.a==='mural'){ pintarMural(); if(!E.mural.orixe) cargarMural().then(pintarMural); }
+  if(enfocar){ var t=cont.querySelector('.tit-vista'); if(t) t.focus({preventScroll:true}); }
+}
+window.addEventListener('hashchange',function(){ render(true); window.scrollTo(0,0); });
+
+/* ---------- reloxo ---------- */
+function tick(){
+  var t=ahora();
+  document.querySelectorAll('[data-ate]').forEach(function(e){
+    e.textContent=e.getAttribute('data-pref')+duracion(+e.getAttribute('data-ate')-t);
+  });
+  document.querySelectorAll('[data-ini]').forEach(function(e){
+    var a=+e.getAttribute('data-ini'), b=+e.getAttribute('data-fin');
+    e.style.width=Math.max(0,Math.min(100,(t-a)/(b-a)*100))+'%';
+  });
+  var r=ruta().a;
+  if(chaveSit()!==E.chaveSit && (r==='inicio'||r==='programa'||r==='')) render(false);
+}
+function actualizarCabeceira(){
+  $('#tit').textContent=CFG.titulo||'Educación ambiental';
+  $('#subtit').textContent=CFG.subtitulo||'';
+  document.title=CFG.titulo||document.title;
+  var demo=Object.keys(E.orixe).some(function(k){ return E.orixe[k]==='demo'; });
+  $('#aviso-proba').hidden=!demo;
+  var s=$('#chip-sim'); s.hidden=!simulando; if(simulando) s.textContent='Hora simulada';
+}
+function estadoRede(){ $('#chip-rede').hidden=navigator.onLine!==false; }
+window.addEventListener('online',function(){ estadoRede(); cargarTodo(); });
+window.addEventListener('offline',estadoRede);
+
+/* ---------- arranque ---------- */
+actualizarCabeceira(); estadoRede(); render(false);
+cargarTodo();
+setInterval(tick,1000);
+var refresco=(CFG.refrescoMuralSegundos||30)*1000;
+setInterval(async function(){ if(ruta().a==='mural'&&!document.hidden&&navigator.onLine!==false){ await cargarMural(); pintarMural(); } },refresco);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&navigator.onLine!==false) tick(); });
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
