@@ -32,10 +32,10 @@ body{margin:0;background:var(--fondo);color:var(--tinta);
 #aviso-proba{background:var(--aviso);color:var(--aviso-tinta);padding:.5rem 1rem;font-size:.9rem;border-bottom:1px solid #e6d28a}
 main{max-width:720px;margin:0 auto;padding:1rem 1rem 1.5rem}
 .pe{background:#fff;border-top:1px solid var(--linha);padding:1.2rem 1rem calc(96px + env(safe-area-inset-bottom))}
-.pe div{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1.2rem}
+.pe div{max-width:720px;margin:0 auto;display:flex;justify-content:center;align-items:center;gap:clamp(2rem,24%,5.5rem)}
 .pe img{display:block;height:auto;min-width:0;flex-basis:0}
-.pe img:first-child{flex-grow:3.5;max-width:196px}
-.pe img:last-child{flex-grow:2.36;max-width:132px}
+.pe img:first-child{flex-grow:3.5;max-width:175px}
+.pe img:last-child{flex-grow:2.36;max-width:118px}
 .ico{display:inline-flex;flex:none;color:var(--azul-escuro)}
 .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ico-num{background:var(--azul-escuro);color:#fff;border-radius:50%;font-weight:800;align-items:center;justify-content:center}
@@ -627,7 +627,7 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.5'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.7'));
   v.append(d);
   return v;
 }
