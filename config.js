@@ -10,15 +10,15 @@ window.CONFIG = {
     programa: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_6SkMc84XibFEUpCJLTUQgrjOnNP-tU1geXpbCesyfZuk5HuZw3mfgF_PPEAbwTuh3CttZf-jDp6/pub?gid=112816416&single=true&output=csv",        // columnas: data, inicio, fin, tipo, titulo, lugar, descricion
     obradoiros: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_6SkMc84XibFEUpCJLTUQgrjOnNP-tU1geXpbCesyfZuk5HuZw3mfgF_PPEAbwTuh3CttZf-jDp6/pub?gid=666509290&single=true&output=csv",      // columnas: id, nome, lugar, obxectivos, contidos, actividades
     info: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_6SkMc84XibFEUpCJLTUQgrjOnNP-tU1geXpbCesyfZuk5HuZw3mfgF_PPEAbwTuh3CttZf-jDp6/pub?gid=1776388399&single=true&output=csv",            // columnas: titulo, texto
-    mural: ""            // pestana de respostas do formulario do mural (CSV publicado)
+    mural: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTXUim85OAMrw2VHSrGO6Xear6vBfBTtSHTcLtbP1xmc3yfLToCrui3KCpWDU4SLLovJ1fUAn9xlXK1/pub?gid=445540993&single=true&output=csv"            // pestana de respostas do formulario do mural (CSV publicado)
   },
 
   /* Formulario de Google que recibe as achegas do mural (ver LEEME.md) */
   formulario: {
-    url: "",             // remata en /formResponse
-    campoGrupo: "",      // exemplo: entry.123456789
-    campoTexto: ""       // exemplo: entry.987654321
-  },
+  url: "https://docs.google.com/forms/d/e/1FAIpQLScwxe6GBKQu2q8uwWkoNqdiXDzUdgPb_xCQE0-ig61-9OgDOw/formResponse",
+  campoGrupo: "entry.1607479251",
+  campoTexto: "entry.1301501337"
+},
 
   refrescoMuralSegundos: 30
 };
