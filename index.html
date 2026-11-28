@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Educación ambiental sen papel</title>
-<meta name="theme-color" content="#0b5cab">
+<title>Xornadas de educación ambiental sen papel</title>
+<meta name="theme-color" content="#007BC4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
 <style>
 :root{
-  --azul:#0b5cab; --azul-escuro:#08427a; --azul-claro:#e3eefa;
+  --azul:#007BC4; --azul-escuro:#005a91; --azul-claro:#e1f0fa;
   --fondo:#f3f6f9; --tinta:#14212e; --suave:#46586a; --linha:#d3dde6; --branco:#fff;
   --aviso:#fff3cd; --aviso-tinta:#5c4400; --erro:#b3261e; --ok:#1f7a3f;
   --raio:14px;
@@ -23,9 +23,10 @@ body{margin:0;background:var(--fondo);color:var(--tinta);
 .saltar:focus{left:0}
 .cab{background:var(--azul);color:#fff;display:flex;align-items:center;gap:.75rem;
   padding:.7rem 1rem;padding-top:calc(.7rem + env(safe-area-inset-top))}
-.cab img{height:40px;width:auto;max-width:90px;background:#fff;border-radius:8px;padding:3px}
-.cab h1{font-size:1.1rem;line-height:1.2;margin:0}
-.cab p{margin:0;font-size:.85rem;opacity:.95}
+.cab img{height:56px;width:auto;flex:none;filter:brightness(0) invert(1)}
+.selo{display:block;margin:.2rem auto 1rem;height:140px;width:auto}
+.cab h1{font-size:1.05rem;line-height:1.2;margin:0}
+.cab p{margin:0;font-size:.85rem}
 .cab .chips{margin-left:auto;display:flex;flex-direction:column;gap:.25rem;align-items:flex-end}
 .chip-estado{font-size:.75rem;background:#fff;color:var(--azul-escuro);border-radius:999px;padding:.1rem .6rem;font-weight:600;white-space:nowrap}
 #aviso-proba{background:var(--aviso);color:var(--aviso-tinta);padding:.5rem 1rem;font-size:.9rem;border-bottom:1px solid #e6d28a}
@@ -80,7 +81,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .pestanas a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   min-height:60px;text-decoration:none;color:var(--suave);font-size:.72rem;font-weight:600}
 .pestanas a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pestanas a[aria-current=page]{color:var(--azul);box-shadow:inset 0 3px 0 var(--azul)}
+.pestanas a[aria-current=page]{color:var(--azul-escuro);box-shadow:inset 0 3px 0 var(--azul)}
 @media (prefers-reduced-motion:no-preference){.barra>span{transition:width .6s linear}}
 </style>
 </head>
@@ -114,7 +115,7 @@ var URLS = CFG.urls || {};
 var DEMO = window.DATOS_EXEMPLO || {};
 var DIAS = ['domingo','luns','martes','mércores','xoves','venres','sábado'];
 var MESES = ['xaneiro','febreiro','marzo','abril','maio','xuño','xullo','agosto','setembro','outubro','novembro','decembro'];
-var COR = ['#1f7a3f','#0b5cab','#b45309','#7b3fa0','#b3263e','#00796b','#5d4037','#455a64'];
+var COR = ['#1f7a3f','#8a6d00','#b45309','#7b3fa0','#b3263e','#00796b','#5d4037','#455a64'];
 var corGrupo = function(g){ return COR[((parseInt(g,10)||1)-1) % COR.length]; };
 
 /* ---------- utilidades ---------- */
@@ -341,7 +342,11 @@ function avisoDatos(nome){
 
 /* ---------- vistas ---------- */
 function vistaInicio(){
-  var v=h('div'); v.append(titulo('Inicio'));
+  var v=h('div');
+  var selo=h('img',{class:'selo',src:'logo.svg',alt:'Selo das Xornadas de educación ambiental, CIFP A Granxa 2027'});
+  selo.addEventListener('error',function(){ selo.remove(); });
+  v.append(selo);
+  v.append(titulo('Inicio'));
   if(E.avisoUsuario){ v.append(h('p',{class:'erro',role:'alert'},E.avisoUsuario)); }
   if(!E.usuario){
     var erro=h('p',{class:'erro',role:'alert'});
@@ -538,7 +543,7 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.2'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.3'));
   v.append(d);
   return v;
 }
