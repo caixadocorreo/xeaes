@@ -538,7 +538,7 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.1'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.2'));
   v.append(d);
   return v;
 }
@@ -591,6 +591,15 @@ function actualizarCabeceira(){
 function estadoRede(){ $('#chip-rede').hidden=navigator.onLine!==false; }
 window.addEventListener('online',function(){ estadoRede(); cargarTodo(); });
 window.addEventListener('offline',estadoRede);
+
+/* ---------- móbil con «Sitio de escritorio»: o navegador usa ~980 px de ancho; ampliamos para que se vexa como nun móbil ---------- */
+function ajustarEscritorio(){
+  var sw=screen.width, iw=window.innerWidth, z=1;
+  if(sw>0 && sw<=600 && iw>sw*1.25) z=iw/sw;
+  document.body.style.zoom = z>1 ? String(z) : '';
+}
+ajustarEscritorio();
+window.addEventListener('resize',ajustarEscritorio);
 
 /* ---------- arranque ---------- */
 actualizarCabeceira(); estadoRede(); render(false);
