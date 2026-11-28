@@ -1,7 +1,7 @@
 /* Configuración da app. Edita só este ficheiro para conectar os datos reais.
    Mentres as ligazóns estean baleiras, a app usa os datos de exemplo (datos-exemplo.js). */
 window.CONFIG = {
-  titulo: "Educación ambiental sen papel",
+  titulo: "Xornadas de educación ambiental sen papel - 2027",
   subtitulo: "CIFP A Granxa · Ponteareas",
 
   /* Ligazóns CSV publicadas de cada pestana da folla de Google (ver LEEME.md) */
