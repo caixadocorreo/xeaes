@@ -64,6 +64,15 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-vi
 .materiais a{display:flex;align-items:center;gap:.6rem;min-height:48px;padding:.5rem .8rem;border:1px solid var(--linha);border-radius:10px;color:var(--azul-escuro);font-weight:600;text-decoration:none;background:#fff}
 .materiais a:hover{background:var(--azul-claro)}
 .materiais svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.conmuta{display:flex;gap:.5rem;margin:.2rem 0 .9rem}
+.conmuta button{flex:1;min-height:44px;padding:.4rem .8rem;border:2px solid var(--azul);border-radius:10px;background:#fff;color:var(--azul-escuro);font:inherit;font-weight:700;cursor:pointer}
+.conmuta button[aria-pressed=true]{background:var(--azul);color:#fff}
+.horario{list-style:none;margin:0 0 .9rem;padding:0;background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.horario li{display:grid;grid-template-columns:4.6rem 1fr;gap:.7rem;padding:.7rem .8rem;border-bottom:1px solid var(--linha);align-items:start}
+.horario li:last-child{border-bottom:0}
+.horario li.actual{background:var(--azul-claro);box-shadow:inset 4px 0 0 var(--azul)}
+.horario li.descanso{color:var(--suave);font-size:.95em}
+.horario .quenda{display:flex;gap:.6rem;align-items:center}
 .boton:disabled{background:#8da4bb;cursor:default}
 .boton.segundo{background:#fff;color:var(--azul-escuro);border:2px solid var(--azul)}
 .ligazon{background:none;border:0;color:var(--azul-escuro);text-decoration:underline;font:inherit;cursor:pointer;padding:.5rem 0;min-height:44px}
@@ -456,6 +465,7 @@ function vistaInicio(){
   else if(s.tipo==='actual'){ v.append(tarxetaItem(s.actual,'actual')); if(s.seguinte) v.append(tarxetaItem(s.seguinte,'seguinte')); }
   else if(s.tipo==='pausa'){ v.append(h('section',{class:'tarxeta'},h('span',{class:'etiqueta'},'Pausa'),h('p',null,'Non hai ningunha actividade neste momento.'))); v.append(tarxetaItem(s.seguinte,'seguinte')); }
   else v.append(h('section',{class:'tarxeta'},h('h3',null,'Grazas pola participación'),h('p',null,'A actividade rematou.')));
+  var mh=tarxetaOMeuHorario(); if(mh) v.append(mh);
   var au=tarxetaAula(); if(au) v.append(au);
   return v;
 }
@@ -468,10 +478,61 @@ function entrar(txt){
   E.usuario={codigo:p.codigo,grupo:p.grupo}; alm.gardar('usuario',E.usuario); return null;
 }
 
+/* horario persoal: todo o que lle afecta ao grupo, con cada quenda substituída polo seu obradoiro */
+function liHorario(it,cg){
+  var t=ahora(), actual=it.ini.getTime()<=t&&t<it.fin.getTime();
+  var li=h('li',{class:(actual?'actual ':'')+(it.tipo==='descanso'?'descanso':'')});
+  li.append(h('span',{class:'hora'},hhmm(it.ini)+'–'+hhmm(it.fin)));
+  var c=h('div');
+  if(actual) c.append(h('span',{class:'etiqueta agora'},'Agora'));
+  if(it.tipo==='rotacion'){
+    var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
+    var q=h('div',{class:'quenda'},icono(o,36,cg),
+      h('div',null,h('strong',null,o.nome),o.lugar?h('div',{class:'pequeno'},'Lugar: '+o.lugar):null,
+        h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha')));
+    c.append(h('div',{class:'pequeno suave'},it.titulo),q);
+  } else {
+    c.append(h('strong',null,it.titulo));
+    if(it.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+it.lugar));
+    if(it.descricion) c.append(h('div',{class:'pequeno'},it.descricion));
+  }
+  li.append(c); return li;
+}
+function vistaHorarioGrupo(){
+  var v=h('div'), cg=corGrupo(E.usuario.grupo), ultimo=null, ul=null;
+  v.append(h('p',{class:'suave pequeno'},'Horario do Grupo '+E.usuario.grupo+' (código '+E.usuario.codigo+')'));
+  E.prog.forEach(function(it){
+    if(!ultimo||!mismoDia(ultimo,it.ini)){ v.append(h('h3',{class:'dia'},diaTexto(it.ini))); ul=h('ul',{class:'horario'}); v.append(ul); }
+    ultimo=it.ini; ul.append(liHorario(it,cg));
+  });
+  return v;
+}
+function tarxetaOMeuHorario(){
+  var q=quendas(); if(!E.usuario||!q.length) return null;
+  var t=ahora(), cg=corGrupo(E.usuario.grupo);
+  var c=h('section',{class:'tarxeta'},h('h3',null,'O meu horario de obradoiros'));
+  var ul=h('ul',{class:'horario',style:'border:0;margin:0 0 .5rem'});
+  q.forEach(function(it,i){
+    var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
+    var actual=it.ini.getTime()<=t&&t<it.fin.getTime();
+    var li=h('li',{class:actual?'actual':null},
+      h('span',{class:'hora'},diaTexto(it.ini).split(' ')[0].slice(0,3)+' '+hhmm(it.ini)),
+      h('div',{class:'quenda'},icono(o,32,cg),h('div',null,h('strong',null,o.nome),actual?h('span',{class:'etiqueta agora',style:'margin-left:.4rem'},'Agora'):null,o.lugar?h('div',{class:'pequeno'},o.lugar):null)));
+    ul.append(li);
+  });
+  c.append(ul,h('a',{href:'#/programa',class:'ligazon'},'Ver o horario completo do meu grupo'));
+  return c;
+}
 function vistaPrograma(){
   var v=h('div'); v.append(titulo('Programa'));
   var a=avisoDatos('programa'); if(a) v.append(a);
   if(!E.prog.length && !a) v.append(h('div',{class:'tarxeta'},h('p',{class:'baleiro'},'O programa aínda non está publicado.')));
+  if(E.usuario && E.prog.length){
+    var modo=E.vistaProg||'meu';
+    var mk=function(clave,texto){ return h('button',{type:'button','aria-pressed':String(modo===clave),onclick:function(){ E.vistaProg=clave; render(false); }},texto); };
+    v.append(h('div',{class:'conmuta',role:'group','aria-label':'Tipo de horario'},mk('meu','O meu grupo'),mk('todo','Todo')));
+    if(modo==='meu'){ v.append(vistaHorarioGrupo()); return v; }
+  }
   var t=ahora(), ultimo=null;
   E.prog.forEach(function(it){
     if(!ultimo||!mismoDia(ultimo,it.ini)) v.append(h('h3',{class:'dia'},diaTexto(it.ini)));
@@ -627,7 +688,7 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.7'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.8'));
   v.append(d);
   return v;
 }
