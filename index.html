@@ -497,14 +497,13 @@ function aulaVirtual(){
   if(!f) return null;
   var m=String(f.texto||'').match(/https?:\/\/\S+/);
   if(!m) return null;
-  var resto=String(f.texto).replace(m[0],'').replace(/\s+/g,' ').trim();
-  return { titulo:f.titulo, url:m[0], nota:resto||'Accede coa túa conta de Moodle. Estás matriculado ou matriculada neste curso.' };
+  return { titulo:f.titulo, url:m[0], nota:'Accede coa túa conta da Aula virtual do CFR de Vigo. Tes matrícula activa neste curso.' };
 }
 function tarxetaAula(){
   var a=aulaVirtual(); if(!a) return null;
   return h('section',{class:'tarxeta'},h('h3',null,a.titulo),
     h('p',{class:'pequeno'},a.nota),
-    h('a',{class:'boton',href:a.url,target:'_blank',rel:'noopener noreferrer'},'Abrir a aula virtual'));
+    h('a',{class:'boton',href:a.url,target:'_blank',rel:'noopener noreferrer'},'Abrir a Aula virtual'));
 }
 function cuenta(prefixo,ate){
   var e=h('div',{class:'cuenta','data-ate':String(ate),'data-pref':prefixo}); e.textContent=prefixo+duracion(ate-ahora()); return e;
@@ -825,11 +824,11 @@ function vistaInfo(){
     v.append(h('section',{class:'tarxeta'},h('h3',null,i.titulo),i.texto?bloque(i.texto):null)); });
   v.append(h('section',{class:'tarxeta'},h('h3',null,'Plano do recinto'),h('p',{class:'pequeno'},'Mapa esquemático da finca do CIFP A Granxa cos lugares das actividades.'),h('a',{class:'boton segundo',href:'#/plano'},'Abrir o plano')));
   var d=h('section',{class:'tarxeta'},h('h3',null,'Esta aplicación'));
-  d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
+  d.append(h('p',{class:'pequeno'},'Para tela sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
   d.append(h('p',{class:'suave pequeno'},'Tipo de letra Xunta Sans, Xunta de Galicia, licenza CC BY-ND 4.0.'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.5'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.6'));
   v.append(d);
   return v;
 }
