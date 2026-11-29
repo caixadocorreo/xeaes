@@ -329,9 +329,15 @@ function accesoAberto(){
   var v=norm((E.cfgFolla&&E.cfgFolla.acceso)||'');
   if(!v||v==='aberto') return true;
   if(v==='pechado') return false;
-  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ t]+(\d{1,2}):(\d{2})/);
-  if(!m) return true;
-  return ahora()>=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime();
+  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ t]+(\d{1,2}):(\d{2})(:\d{2})?$/), a,me,d,hh,mi;
+  if(m){ a=+m[1]; me=+m[2]; d=+m[3]; hh=+m[4]; mi=+m[5]; }
+  else{
+    m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})[ t]+(\d{1,2}):(\d{2})(:\d{2})?$/);
+    if(!m) return false;
+    d=+m[1]; me=+m[2]; a=+m[3]; hh=+m[4]; mi=+m[5];
+  }
+  if(me<1||me>12||d<1||d>31||hh>23||mi>59) return false;
+  return ahora()>=new Date(a,me-1,d,hh,mi).getTime();
 }
 function nomeGrupo(g){
   var l=String((E.cfgFolla&&E.cfgFolla.grupos)||'').split(';').map(function(x){ return x.trim(); });
