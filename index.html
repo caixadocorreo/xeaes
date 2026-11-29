@@ -144,6 +144,24 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .achega{border-bottom:1px solid var(--linha);padding:.7rem 0}
 .achega:last-child{border-bottom:0}
 .achega p{margin:.3rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cartel{background:#fff4d6;border:2px solid #e0a800;color:#4a3500;border-radius:10px;padding:.7rem .9rem;margin:0 0 1rem}
+.cartel p{margin:.2rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.qr{display:block;margin:.6rem auto;width:min(80vw,420px);height:auto;background:#fff;border-radius:8px}
+.qr.peq{width:160px;margin:.4rem 0}
+.proba select{width:100%;min-height:44px;font:inherit;padding:.4rem;border:2px solid #9fb0c0;border-radius:10px;background:#fff;color:var(--tinta);margin:.2rem 0 .7rem}
+.versom{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.achega.propia{border-left:5px solid var(--azul);padding-left:.7rem;background:#eaf3fb;border-radius:0 8px 8px 0}
+.pregunta{background:#eaf3fb;border-left:5px solid var(--azul);border-radius:0 10px 10px 0;padding:.6rem .8rem;margin:0 0 .8rem;font-weight:700;color:var(--azul-escuro)}
+.filtro{margin:0 0 .6rem}.filtro summary{cursor:pointer;font-weight:700;color:var(--azul-escuro);min-height:44px;display:flex;align-items:center}
+.filtro .escolla{margin-top:.2rem}
+.proxe{position:fixed;inset:0;z-index:100;background:var(--azul-escuro);color:#fff;display:flex;flex-direction:column;padding:calc(1rem + env(safe-area-inset-top)) 1.2rem calc(1rem + env(safe-area-inset-bottom))}
+.proxe .barra{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.proxe button{min-height:44px;min-width:44px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:.3rem .9rem}
+.proxe .corpo{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.2rem;overflow:auto}
+.proxe .texto{font-size:clamp(1.5rem,5vw,3.2rem);line-height:1.3;font-weight:700;max-width:60rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.proxe .chip-grupo{font-size:1.1rem;padding:.2rem .9rem;border:2px solid #fff}
+.proxe .conta{opacity:.85;font-size:.95rem}
+@media (prefers-reduced-motion:no-preference){.proxe .corpo{animation:aparece .5s}@keyframes aparece{from{opacity:0}to{opacity:1}}}
 .pestanas{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);display:flex;
   padding-bottom:env(safe-area-inset-bottom);z-index:20}
 .pestanas a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -235,6 +253,8 @@ var desfase = 0, simulando = false;
   if(m){ desfase = new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime() - Date.now(); simulando = true; }
 })();
 var ahora = function(){ return Date.now()+desfase; };
+var desfaseInicial=desfase, simInicial=simulando;
+var APP_URL='https://caixadocorreo.github.io/xeaes/';
 
 /* ---------- CSV ---------- */
 function parseCSV(t){
@@ -355,6 +375,7 @@ function nomeGrupo(g){
 }
 function etiquetaGrupo(g){ var n=nomeGrupo(g); return 'Grupo '+g+(n?' · '+n:''); }
 function revalidarUsuario(){
+  if(E.probaGrupo){ E.usuario={codigo:'PROBA',grupo:E.probaGrupo}; return; }
   if(!accesoAberto()){ E.usuario=null; return; }
   if(!E.usuario) E.usuario=alm.ler('usuario',null);
   if(!E.usuario) return;
@@ -553,6 +574,8 @@ function avisoDatos(nome){
 /* ---------- vistas ---------- */
 function vistaInicio(){
   var v=h('div');
+  var av=String((E.cfgFolla&&E.cfgFolla.aviso)||'').trim();
+  if(av) v.append(h('div',{class:'cartel',role:'status'},h('strong',null,'Aviso da organización'),h('p',null,av)));
   var selo=h('img',{class:'selo',src:'logo.svg',alt:'Selo das Xornadas de educación ambiental, CIFP A Granxa 2027'});
   selo.addEventListener('error',function(){ selo.remove(); });
   var selocfr=h('img',{class:'selo-cfr',src:'logo-cfr.svg',alt:'CFR de Vigo'});
@@ -580,7 +603,7 @@ function vistaInicio(){
     v.append(h('section',{class:'tarxeta'},h('div',{class:'fila'},
       h('span',{class:'insignia',style:'background:'+corGrupo(g),'aria-hidden':'true'},String(g)),
       h('div',null,h('h3',{style:'margin:0'},'O teu grupo: '+etiquetaGrupo(g)),h('div',{class:'suave pequeno'},'Código '+E.usuario.codigo),
-        h('button',{class:'ligazon',type:'button',onclick:function(){ if(confirm('Queres cambiar de código?')){ E.usuario=null; alm.borrar('usuario'); render(true); } }},'Cambiar código')))));
+        h('button',{class:'ligazon',type:'button',onclick:function(){ if(confirm('Queres cambiar de código?')){ if(E.probaGrupo){ E.probaGrupo=null; } else alm.borrar('usuario'); E.usuario=null; render(true); } }},'Cambiar código')))));
   }
   var a=avisoDatos('programa'); if(a) v.append(a);
   var s=situacion();
@@ -765,17 +788,56 @@ function postsVisibles(){
   var novos=propios.filter(function(p){ return !existentes[p.texto]; }).map(function(p){ return {hora:hhmm(new Date(p.t)),grupo:p.grupo,texto:p.texto}; });
   return novos.concat(E.mural.posts);
 }
+function postsFiltrados(){
+  var ps=postsVisibles(), f=E.filtroMural||'todas';
+  if(f.indexOf('g:')===0){ var g=parseInt(f.slice(2),10); ps=ps.filter(function(p){ return p.grupo===g; }); }
+  return ps;
+}
 function pintarMural(){
   var cont=$('#lista-mural'); if(!cont) return;
   cont.replaceChildren();
-  var ps=postsVisibles();
+  var ps=postsFiltrados(), f=E.filtroMural||'todas';
   if(E.mural.orixe==='erro') cont.append(h('p',{class:'erro',role:'alert'},'Non se puido cargar o mural. Revisa a conexión.'));
-  else if(!ps.length) cont.append(h('p',{class:'baleiro'},'Aínda non hai achegas. Sé o primeiro grupo en publicar.'));
+  else if(!ps.length) cont.append(h('p',{class:'baleiro'},f==='todas'?'Aínda non hai achegas. Sé o primeiro grupo en publicar.':'Non hai achegas deste grupo.'));
   ps.forEach(function(p){
-    cont.append(h('article',{class:'achega'},
-      h('div',null,p.grupo?insignia(p.grupo):h('span',{class:'suave pequeno'},'Sen grupo'),' ',h('span',{class:'suave pequeno'},p.hora)),
+    var meu=E.usuario&&p.grupo&&p.grupo===E.usuario.grupo;
+    cont.append(h('article',{class:'achega'+(meu?' propia':'')},
+      h('div',null,p.grupo?insignia(p.grupo):h('span',{class:'suave pequeno'},'Sen grupo'),' ',h('span',{class:'suave pequeno'},p.hora),meu?h('span',{class:'suave pequeno'},' · O teu grupo'):null),
       h('p',null,p.texto)));
   });
+}
+/* modo proxección: pantalla completa, unha achega cada vez */
+var PROXE=null;
+function pecharProxeccion(){
+  if(!PROXE) return;
+  clearInterval(PROXE.t1); clearInterval(PROXE.t2); document.removeEventListener('keydown',PROXE.tecla);
+  try{ if(PROXE.lock) PROXE.lock.release(); }catch(e){}
+  PROXE.el.remove(); PROXE=null;
+}
+async function abrirProxeccion(){
+  if(PROXE) return;
+  var i=0, el=h('div',{class:'proxe',role:'dialog','aria-label':'Modo proxección do mural'});
+  var corpo=h('div',{class:'corpo','aria-live':'polite'}), conta=h('span',{class:'conta'});
+  function pinta(){
+    var ps=postsVisibles(); corpo.replaceChildren();
+    if(!ps.length){ corpo.append(h('p',{class:'texto'},'Aínda non hai achegas.')); conta.textContent=''; return; }
+    if(i>=ps.length||i<0) i=0;
+    var p=ps[i];
+    corpo.append(p.grupo?insignia(p.grupo):null,h('p',{class:'texto'},p.texto));
+    conta.textContent=(i+1)+' / '+ps.length;
+  }
+  function seguinte(d){ var n=postsVisibles().length||1; i=(i+d+n)%n; pinta(); }
+  var barra=h('div',{class:'barra'},h('button',{type:'button',onclick:pecharProxeccion},'Pechar'),conta,
+    h('span',null,h('button',{type:'button','aria-label':'Anterior',onclick:function(){ seguinte(-1); reiniciar(); }},'‹'),' ',h('button',{type:'button','aria-label':'Seguinte',onclick:function(){ seguinte(1); reiniciar(); }},'›')));
+  el.append(barra,corpo); document.body.append(el);
+  var tecla=function(ev){ if(ev.key==='Escape') pecharProxeccion(); else if(ev.key==='ArrowRight') { seguinte(1); reiniciar(); } else if(ev.key==='ArrowLeft'){ seguinte(-1); reiniciar(); } };
+  document.addEventListener('keydown',tecla);
+  PROXE={el:el,tecla:tecla};
+  function reiniciar(){ clearInterval(PROXE.t1); PROXE.t1=setInterval(function(){ seguinte(1); },9000); }
+  reiniciar();
+  PROXE.t2=setInterval(async function(){ if(navigator.onLine!==false){ await cargarMural(); } },refresco);
+  try{ if(navigator.wakeLock) PROXE.lock=await navigator.wakeLock.request('screen'); }catch(e){}
+  pinta();
 }
 async function publicar(texto){
   var f=CFG.formulario||{};
@@ -792,7 +854,10 @@ function vistaMural(){
   v.append(h('p',{class:'suave'},'Comparte un compromiso, unha idea ou unha reflexión coas persoas de todos os grupos.'));
   if(!(CFG.formulario&&CFG.formulario.url)) v.append(h('p',{class:'pequeno',style:'background:var(--aviso);color:var(--aviso-tinta);padding:.5rem .7rem;border-radius:8px'},'Modo proba: as achegas só se ven neste móbil.'));
   var estado=h('p',{role:'status'});
+  var preg=String((E.cfgFolla&&E.cfgFolla.mural)||'').trim();
+  var pregunta=preg?h('p',{class:'pregunta'},preg):null;
   if(!E.usuario){
+    if(pregunta) v.append(pregunta);
     v.append(h('section',{class:'tarxeta'},h('p',null,accesoAberto()?'Para publicar, introduce primeiro o teu código no inicio.':'A publicación abrirase ao comezo das xornadas.'),accesoAberto()?h('a',{href:'#/inicio',class:'boton segundo'},'Ir ao inicio'):null));
   }else{
     var ta=h('textarea',{id:'texto-mural',maxlength:'280'});
@@ -806,16 +871,59 @@ function vistaMural(){
         setTimeout(function(){ bt.disabled=false; },8000); }
       catch(e){ estado.className='erro'; estado.textContent='Non se puido enviar. Revisa a conexión; o texto consérvase para que o intentes de novo.'; bt.disabled=false; }
     }},
-      h('label',{for:'texto-mural'},'A achega do '+etiquetaGrupo(E.usuario.grupo)),ta,h('div',null,cont),h('div',null,bt),estado));
+      pregunta,h('label',{for:'texto-mural'},'A achega do '+etiquetaGrupo(E.usuario.grupo)),ta,h('div',null,cont),h('div',null,bt),estado,
+      h('p',{class:'suave pequeno'},'O mural é visible para todos os grupos. Non escribas datos persoais.')));
   }
+  var fm=E.filtroMural||'todas';
+  var mkf=function(c,t){ return h('button',{type:'button','aria-pressed':String(fm===c),onclick:function(){ E.filtroMural=c; render(false); }},t); };
+  var df=h('details',{class:'filtro'},h('summary',null,'Filtrar por grupo'),
+    h('div',{class:'escolla',role:'group','aria-label':'Filtrar achegas por grupo'},mkf('todas','Todas'),gruposExistentes().map(function(g){ return mkf('g:'+g,etiquetaGrupo(g)); })));
+  if(fm!=='todas') df.open=true;
+  v.append(df);
   v.append(h('div',{class:'fila',style:'justify-content:space-between;margin:.6rem 0'},h('h3',{style:'margin:0'},'Achegas'),
     h('button',{class:'boton segundo',type:'button',onclick:async function(){ await cargarMural(); pintarMural(); }},'Actualizar')));
+  v.append(h('div',{style:'margin:0 0 .6rem'},h('button',{class:'boton segundo',type:'button',onclick:abrirProxeccion},'Modo proxección')));
   v.append(h('div',{id:'lista-mural','aria-live':'polite'}));
   return v;
 }
 
 /* ---------- info ---------- */
 function etiquetaOrixe(o){ return {demo:'datos de exemplo',rede:'actualizados agora',cache:'gardados no móbil (sen conexión)',erro:'sen descargar'}[o]||o; }
+function copiarLigazon(estado){
+  var ok=function(){ estado.textContent='Ligazón copiada.'; }, ko=function(){ estado.textContent='Non se puido copiar. Mantén premido o enderezo para copialo.'; };
+  try{ navigator.clipboard.writeText(APP_URL).then(ok,ko); }catch(e){ ko(); }
+}
+function vistaQR(){
+  var v=h('div'), est=h('p',{role:'status',class:'suave pequeno'});
+  v.append(h('button',{class:'ligazon',type:'button',onclick:function(){ if(history.length>1) history.back(); else location.hash='#/info'; }},'← Volver'));
+  v.append(titulo('QR da aplicación'));
+  v.append(h('img',{class:'qr',src:'qr-app.svg',alt:'Código QR co enderezo da aplicación'}));
+  v.append(h('p',{style:'text-align:center;overflow-wrap:anywhere'},APP_URL));
+  v.append(h('p',{class:'suave pequeno',style:'text-align:center'},'Escanea o QR coa cámara do móbil. Despois podes engadir a app á pantalla de inicio desde o menú do navegador.'));
+  v.append(h('div',{style:'text-align:center'},h('button',{class:'boton segundo',type:'button',onclick:function(){ copiarLigazon(est); }},'Copiar ligazón'),est));
+  return v;
+}
+function aplicarProba(){ actualizarCabeceira(); E.acc=accesoAberto(); revalidarUsuario(); render(false); }
+function pecharProba(){
+  desfase=desfaseInicial; simulando=simInicial; E.probaGrupo=null; E.probaAberto=false;
+  E.usuario=accesoAberto()?alm.ler('usuario',null):null; aplicarProba();
+}
+function vistaProba(){
+  var c=h('section',{class:'tarxeta proba'},h('h3',null,'Modo proba'),h('p',{class:'pequeno suave'},'Só afecta a este móbil e a esta sesión. Non cambia os datos de ninguén.'));
+  var hs=h('select',{id:'proba-hora','aria-label':'Hora simulada',onchange:function(){
+    if(!this.value){ desfase=desfaseInicial; simulando=simInicial; } else { desfase=(+this.value)-Date.now(); simulando=true; }
+    aplicarProba(); }},h('option',{value:''},'Hora real'),
+    E.prog.map(function(it){ return h('option',{value:String(it.ini.getTime()+60000)},diaTexto(it.ini)+' '+hhmm(it.ini)+' · '+it.titulo); }));
+  var hg=h('select',{id:'proba-grupo','aria-label':'Grupo de proba',onchange:function(){
+    E.probaGrupo=this.value?parseInt(this.value,10):null;
+    if(!E.probaGrupo) E.usuario=accesoAberto()?alm.ler('usuario',null):null;
+    aplicarProba(); }},h('option',{value:''},'O meu código real (ou ningún)'),
+    gruposExistentes().map(function(g){ return h('option',{value:String(g)},etiquetaGrupo(g)); }));
+  hs.value=''; if(E.probaGrupo) hg.value=String(E.probaGrupo);
+  c.append(h('label',{for:'proba-hora'},'Hora simulada'),hs,h('label',{for:'proba-grupo'},'Ver como grupo'),hg,
+    h('button',{class:'boton segundo',type:'button',onclick:pecharProba},'Saír do modo proba'));
+  return c;
+}
 function vistaInfo(){
   var v=h('div'); v.append(titulo('Información'));
   var au=tarxetaAula(), aulaFila=aulaVirtual();
@@ -829,8 +937,17 @@ function vistaInfo(){
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
   d.append(h('p',{class:'suave pequeno'},'Fonte dos edificios do plano: Dirección Xeral do Catastro (datos obtidos o 29/11/2026).'));
   d.append(h('p',{class:'suave pequeno'},'Tipo de letra Xunta Sans, Xunta de Galicia, licenza CC BY-ND 4.0.'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.7'));
+  var toques=[];
+  d.append(h('p',{class:'suave pequeno versom',onclick:function(){
+    var t=Date.now(); toques=toques.filter(function(x){ return t-x<3000; }); toques.push(t);
+    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.9'));
   v.append(d);
+  var q=h('section',{class:'tarxeta'},h('h3',null,'Compartir a aplicación'),h('p',{class:'pequeno'},'Escanea o QR coa cámara do móbil para abrir a app.'),
+    h('a',{href:'#/qr'},h('img',{class:'qr peq',src:'qr-app.svg',alt:'Código QR da aplicación'})));
+  var qe=h('p',{role:'status',class:'suave pequeno'});
+  q.append(h('a',{class:'boton segundo',href:'#/qr'},'Abrir o QR a pantalla completa'),' ',h('button',{class:'boton segundo',type:'button',onclick:function(){ copiarLigazon(qe); }},'Copiar ligazón'),qe);
+  v.append(q);
+  if(E.probaAberto) v.append(vistaProba());
   return v;
 }
 
@@ -846,6 +963,7 @@ function render(enfocar){
     case 'mural': nodo=vistaMural(); break;
     case 'info': nodo=vistaInfo(); break;
     case 'plano': nodo=vistaPlano(parseInt(r.b,10)||0); break;
+    case 'qr': nodo=vistaQR(); break;
     default: r.a='inicio'; nodo=vistaInicio();
   }
   cont.replaceChildren(nodo);
@@ -857,7 +975,7 @@ function render(enfocar){
   if(r.a==='mural'){ pintarMural(); if(!E.mural.orixe) cargarMural().then(pintarMural); }
   if(enfocar){ var t=cont.querySelector('.tit-vista'); if(t) t.focus({preventScroll:true}); }
 }
-window.addEventListener('hashchange',function(){ render(true); window.scrollTo(0,0); });
+window.addEventListener('hashchange',function(){ pecharProxeccion(); render(true); window.scrollTo(0,0); });
 
 /* ---------- reloxo ---------- */
 function tick(){
