@@ -57,3 +57,18 @@ O plano debuxa os edificios reais a partir dos datos do Catastro (Fonte: Direcci
 Puntos: 1 cruceiro, 2 salón de actos (1º andar), 3 WC, 4 comedor (planta baixa), 5 aulario, 6 camiño do oeste (aproximado), 7 punta do L alongado, 8 campo de deportes, 9 edificio en L.
 - Nas pestanas `obradoiros` e `programa` engade unha columna `punto` co número (1 a 9). Onde haxa número aparece «Ver no plano».
 - Os nomes da lenda saen da columna `lugar` das filas que teñan `punto`.
+
+## Filas reservadas da pestana `info` (v1.2)
+As filas cuxo `titulo` empeza por `#` non se amosan na app; serven para configurala.
+
+- `#acceso` (texto): `pechado` (ninguén pode entrar con código), `aberto` (ou baleiro) ou unha data e hora, por exemplo `2027-04-16 17:00` (abre soa a esa hora). Mentres está pechado, Inicio e Mural avisan de que o acceso abrirá ao comezo; Programa, Obradoiros, Plano e Info seguen visibles. Non é seguridade real: os códigos están na folla publicada.
+- `#grupos` (texto): nomes separados por punto e coma, en orde do grupo 1 ao 5. Exemplo: `Árbores; Rochas; Mamíferos; Peixes; Vexetais`. Se non existe a fila, só se amosa o número.
+
+## Horario doutro grupo
+En Programa, o despregable «Ver o horario doutro grupo» permite consultar o horario de calquera grupo (só lectura; non cambia o grupo da persoa). Aparece cando o acceso está aberto.
+
+## Servizos no plano
+Baixo o plano hai unha lista fixa de servizos (WC no punto 3 e zona de descanso con máquinas de café e auga).
+
+### Formato da data en `#acceso`
+Formata a cela do texto de `#acceso` como **texto simple** (Formato → Número → Texto simple) e escribe a data como `2027-04-16 17:00`. Tamén se entenden `16/04/2027 17:00` e `16-04-2027 17:00` (con ou sen segundos). Se o valor non se entende, o acceso queda **pechado**; así notarás o erro de escritura. Fila baleira ou `aberto` deixa o acceso aberto. A hora lese na zona horaria do móbil.
