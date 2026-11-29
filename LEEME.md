@@ -1,4 +1,4 @@
-# App da actividade de educación ambiental sen papel (v1.12)
+# App da actividade de educación ambiental sen papel (v1.13)
 
 Aplicación web móbil (PWA) para as Xornadas de educación ambiental sen papel, CIFP A Granxa, 2027. Os datos veñen de follas de Google publicadas como CSV; a app non necesita servidor.
 
@@ -73,7 +73,7 @@ Que fai a app:
 - **Filtrar por grupo:** despregable con «Todas» e cada grupo. As achegas do teu grupo saen cunha barra azul e «O teu grupo».
 - **Modo proxección:** botón que abre unha pantalla completa con letra grande, unha achega cada vez (cambia cada 9 segundos, con botóns ‹ ›). Esc ou «Pechar» sae. Amosa todas as achegas, sen aplicar o filtro. Convén probalo no proxector real.
 - Os nomes dos grupos aplícanse ao amosar; o formulario segue recibindo «Grupo N».
-- **Fotos das xornadas:** debaixo da caixa hai unha tarxeta con «Subir fotos» e «Ver o álbum» e o aviso «Ao subir fotos, comproba que as persoas que aparecen están de acordo.». Sae das filas `Subir fotos` e `Álbum de fotos` da pestana `info` (en `texto`, só a ligazón); se non existen, non se amosa. Esas filas non aparecen en Info. Só se ve co acceso aberto. A ligazón de subida é un cartafol de Nextcloud con «Solicitud de archivo» (só subir): quen sube non ve as fotos dos demais, e as persoas con conta engaden ao álbum as que queiran amosar.
+- **Fotos das xornadas:** debaixo da caixa hai unha tarxeta con «Subir fotos» e «Ver o álbum» e o aviso «Ao subir fotos, comproba que as persoas que aparecen están de acordo.». Sae das filas `Subir fotos` e `Álbum de fotos` da pestana `info` (en `texto`, só a ligazón); se non existen, non se amosa. Esas filas non aparecen en Info. Vese sempre, aínda co acceso pechado. A ligazón de subida é un cartafol de Nextcloud con «Solicitud de archivo» (só subir): quen sube non ve as fotos dos demais, e as persoas con conta engaden ao álbum as que queiran amosar.
 - Non se poden subir imaxes directamente ao mural.
 
 ## 7. Aula virtual (Moodle)

@@ -890,7 +890,7 @@ function vistaMural(){
       pregunta,h('label',{for:'texto-mural'},'A achega do '+etiquetaGrupo(E.usuario.grupo)),ta,h('div',null,cont),h('div',null,bt),estado,
       h('p',{class:'suave pequeno'},'O mural é visible para todos os grupos. Non escribas datos persoais.')));
   }
-  if(accesoAberto()){ var fo=tarxetaFotos(); if(fo) v.append(fo); }
+  var fo=tarxetaFotos(); if(fo) v.append(fo);
   var fm=E.filtroMural||'todas';
   var mkf=function(c,t){ return h('button',{type:'button','aria-pressed':String(fm===c),onclick:function(){ E.filtroMural=c; render(false); }},t); };
   var df=h('details',{class:'filtro'},h('summary',null,'Filtrar por grupo'),
@@ -957,7 +957,7 @@ function vistaInfo(){
   var toques=[];
   d.append(h('p',{class:'suave pequeno versom',onclick:function(){
     var t=Date.now(); toques=toques.filter(function(x){ return t-x<3000; }); toques.push(t);
-    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.12'));
+    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.13'));
   var q=h('section',{class:'tarxeta'},h('h3',null,'Compartir a aplicación'),h('p',{class:'pequeno'},'Escanea o QR coa cámara do móbil para abrir a app.'),
     h('a',{href:'#/qr'},h('img',{class:'qr peq',src:'qr-app.svg',alt:'Código QR da aplicación'})));
   var qe=h('p',{role:'status',class:'suave pequeno'});
