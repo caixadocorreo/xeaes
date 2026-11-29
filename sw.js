@@ -1,9 +1,9 @@
 /* Service worker: permite abrir a app sen conexión. Rede primeiro (revisando sempre se hai versión nova) e copia gardada de reserva. */
-var VERSION = 'obradoiros-v10';
+var VERSION = 'obradoiros-v12';
 var ARQUIVOS = ['./', 'index.html', 'config.js', 'datos-exemplo.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', function(e){
-  e.waitUntil(caches.open(VERSION).then(function(c){ return c.addAll(ARQUIVOS).then(function(){ return Promise.all(['logo.svg','logo-xunta.svg','logo-xacobeo.svg'].map(function(f){ return c.add(f).catch(function(){}); })); }); }).then(function(){ return self.skipWaiting(); }));
+  e.waitUntil(caches.open(VERSION).then(function(c){ return c.addAll(ARQUIVOS).then(function(){ return Promise.all(['logo.svg','logo-xunta.svg','logo-xacobeo.svg','logo-cfr.svg','logo-cfr-branco.svg','XuntaSans-Regular.woff2','XuntaSans-Bold.woff2'].map(function(f){ return c.add(f).catch(function(){}); })); }); }).then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(ks){
