@@ -421,7 +421,7 @@ function vistaPlano(n){
   var nomes=n?nomesDoPunto(n):[];
   if(n) v.append(h('p',null,h('strong',null,'Punto '+n),nomes.length?' · '+nomes.join(' · '):''));
   var d=h('div'); d.innerHTML=svgPlano(n); v.append(d);
-  v.append(h('p',{class:'suave pequeno'},'Plano esquemático, sen escala. O norte está arriba. P: aparcamento. A frecha indica a entrada de vehículos. O punto 6 é aproximado. Fonte dos edificios: Dirección Xeral do Catastro.'));
+  v.append(h('p',{class:'suave pequeno'},'Plano esquemático, sen escala. O norte está arriba. P: aparcamento. A frecha indica a entrada de vehículos. O punto 6 é aproximado. Fonte dos edificios: Dirección Xeral do Catastro (datos obtidos o 29/11/2026).'));
   var ul=h('ul',{class:'lenda'});
   Object.keys(PLANO_PTS).map(Number).sort(function(x,y){ return x-y; }).forEach(function(k){ var nm=nomesDoPunto(k,true);
     if(!nm.length && !PLANO_TODOS) return;
@@ -827,8 +827,9 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para tela sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
+  d.append(h('p',{class:'suave pequeno'},'Fonte dos edificios do plano: Dirección Xeral do Catastro (datos obtidos o 29/11/2026).'));
   d.append(h('p',{class:'suave pequeno'},'Tipo de letra Xunta Sans, Xunta de Galicia, licenza CC BY-ND 4.0.'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.6'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.7'));
   v.append(d);
   return v;
 }
