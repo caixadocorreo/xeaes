@@ -1,7 +1,7 @@
 /* Configuración da app. Edita só este ficheiro para conectar os datos reais.
    Mentres as ligazóns estean baleiras, a app usa os datos de exemplo (datos-exemplo.js). */
 window.CONFIG = {
-  titulo: "Xornadas de educación ambiental - 2027",
+  titulo: "Xornadas de educación ambiental curso 2026/2027",
   subtitulo: "CIFP A Granxa · CFR de Vigo",
 
   /* Ligazóns CSV publicadas de cada pestana da folla de Google (ver LEEME.md) */
