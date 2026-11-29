@@ -27,11 +27,11 @@ button,input,textarea,select{font-family:inherit}
 .cab{background:var(--azul);color:#fff;display:flex;align-items:center;gap:.75rem;
   padding:.7rem 1rem;padding-top:calc(.7rem + env(safe-area-inset-top))}
 .cab img{height:56px;width:auto;flex:none;filter:brightness(0) invert(1)}
-.cab #logo-cfr{height:44px;margin-left:auto;max-width:28vw;object-fit:contain}
+.cab #logo-cfr{height:44px;margin-left:auto;max-width:28%;object-fit:contain}
 .selos{display:flex;justify-content:center;align-items:center;gap:clamp(.8rem,5vw,1.6rem);margin:.2rem auto 1rem}
 .selos img{display:block;min-width:0;width:auto}
-.selos .selo{height:clamp(96px,32vw,140px)}
-.selos .selo-cfr{height:clamp(70px,24vw,104px)}
+.selos .selo{width:min(42%,140px);height:auto}
+.selos .selo-cfr{width:min(46%,168px);height:auto}
 .cab h1{font-size:1.05rem;line-height:1.2;margin:0}
 .cab p{margin:0;font-size:.85rem}
 .cab-tx{flex:1 1 auto;min-width:0}
@@ -146,7 +146,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .achega p{margin:.3rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .cartel{background:#fff4d6;border:2px solid #e0a800;color:#4a3500;border-radius:10px;padding:.7rem .9rem;margin:0 0 1rem}
 .cartel p{margin:.2rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.qr{display:block;margin:.6rem auto;width:min(80vw,420px);height:auto;background:#fff;border-radius:8px}
+.qr{display:block;margin:.6rem auto;width:100%;max-width:420px;height:auto;box-sizing:border-box;background:#fff;border-radius:8px}
 .qr.peq{width:160px;margin:.4rem 0}
 .proba select{width:100%;min-height:44px;font:inherit;padding:.4rem;border:2px solid #9fb0c0;border-radius:10px;background:#fff;color:var(--tinta);margin:.2rem 0 .7rem}
 .versom{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -898,7 +898,6 @@ function vistaQR(){
   v.append(h('button',{class:'ligazon',type:'button',onclick:function(){ if(history.length>1) history.back(); else location.hash='#/info'; }},'← Volver'));
   v.append(titulo('QR da aplicación'));
   v.append(h('img',{class:'qr',src:'qr-app.svg',alt:'Código QR co enderezo da aplicación'}));
-  v.append(h('p',{style:'text-align:center;overflow-wrap:anywhere'},APP_URL));
   v.append(h('p',{class:'suave pequeno',style:'text-align:center'},'Escanea o QR coa cámara do móbil. Despois podes engadir a app á pantalla de inicio desde o menú do navegador.'));
   v.append(h('div',{style:'text-align:center'},h('button',{class:'boton segundo',type:'button',onclick:function(){ copiarLigazon(est); }},'Copiar ligazón'),est));
   return v;
@@ -940,13 +939,13 @@ function vistaInfo(){
   var toques=[];
   d.append(h('p',{class:'suave pequeno versom',onclick:function(){
     var t=Date.now(); toques=toques.filter(function(x){ return t-x<3000; }); toques.push(t);
-    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.9'));
-  v.append(d);
+    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.11'));
   var q=h('section',{class:'tarxeta'},h('h3',null,'Compartir a aplicación'),h('p',{class:'pequeno'},'Escanea o QR coa cámara do móbil para abrir a app.'),
     h('a',{href:'#/qr'},h('img',{class:'qr peq',src:'qr-app.svg',alt:'Código QR da aplicación'})));
   var qe=h('p',{role:'status',class:'suave pequeno'});
   q.append(h('a',{class:'boton segundo',href:'#/qr'},'Abrir o QR a pantalla completa'),' ',h('button',{class:'boton segundo',type:'button',onclick:function(){ copiarLigazon(qe); }},'Copiar ligazón'),qe);
   v.append(q);
+  v.append(d);
   if(E.probaAberto) v.append(vistaProba());
   return v;
 }
