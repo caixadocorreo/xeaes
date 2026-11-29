@@ -73,6 +73,36 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-vi
 .horario li.actual{background:var(--azul-claro);box-shadow:inset 4px 0 0 var(--azul)}
 .horario li.descanso{color:var(--suave);font-size:.95em}
 .horario .quenda{display:flex;gap:.6rem;align-items:center}
+.plano{width:100%;height:auto;display:block;background:#e9efe9;border:1px solid var(--linha);border-radius:var(--raio)}
+.plano .ed{fill:#cfd9e3;stroke:#6b8296;stroke-width:2;stroke-linejoin:round}
+.plano .ed.on{fill:var(--azul-claro);stroke:var(--azul);stroke-width:4}
+.plano .zona{fill:#d9e6d3;stroke:#8aa583;stroke-width:2;stroke-dasharray:8 6}
+.plano .zona.on{fill:var(--azul-claro);stroke:var(--azul);stroke-width:4;stroke-dasharray:none}
+.plano .est{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.plano .camino{fill:none;stroke:#fff;stroke-width:10;stroke-dasharray:2 10;stroke-linecap:round}
+.plano .sc line{stroke:#6b8296;stroke-width:2}
+.plano .porta{fill:#005a91}
+.plano .park{fill:#fff;stroke:#005a91;stroke-width:2}
+.plano .parkt{font:700 18px system-ui,sans-serif;fill:#005a91;text-anchor:middle;dominant-baseline:central}
+.plano .ico2{fill:#fff;stroke:#005a91;stroke-width:2}
+.plano .ico2t{font:700 11px system-ui,sans-serif;fill:#005a91;text-anchor:middle;dominant-baseline:central}
+.plano .cafe{fill:none;stroke:#005a91;stroke-width:1.8;stroke-linecap:round}
+.plano .rota{fill:none;stroke:#005a91;stroke-width:2.5;stroke-dasharray:7 7;stroke-linecap:round;stroke-linejoin:round}
+.plano .seta{fill:#005a91}
+.plano .pt circle.c{fill:#fff;stroke:var(--azul-escuro);stroke-width:3}
+.plano .pt text{font:700 19px system-ui,sans-serif;fill:var(--azul-escuro);text-anchor:middle;dominant-baseline:central}
+.plano .pt.on circle.c{fill:var(--azul);stroke:#fff}
+.plano .pt.on text{fill:#fff}
+.plano .pt.apag{opacity:.55}
+.plano .pt.apx circle.c{stroke-dasharray:5 3}
+.plano .halo{fill:none;stroke:var(--azul);stroke-width:4;opacity:.45;transform-box:fill-box;transform-origin:center;animation:pulso 1.8s ease-out infinite}
+@keyframes pulso{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.plano .halo{animation:none}}
+.lenda{list-style:none;margin:.8rem 0;padding:0}
+.lenda li{display:flex;gap:.7rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--linha)}
+.lenda .num{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--azul-escuro);color:var(--azul-escuro);font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.lenda li.on .num{background:var(--azul);color:#fff;border-color:var(--azul)}
+.lenda .sen{color:var(--suave)}
 .boton:disabled{background:#8da4bb;cursor:default}
 .boton.segundo{background:#fff;color:var(--azul-escuro);border:2px solid var(--azul)}
 .ligazon{background:none;border:0;color:var(--azul-escuro);text-decoration:underline;font:inherit;cursor:pointer;padding:.5rem 0;min-height:44px}
@@ -248,7 +278,7 @@ function prepararPrograma(rows){
     if(!d||!a||!b) return;
     var ini=new Date(d[0],d[1]-1,d[2],a[0],a[1]), fin=new Date(d[0],d[1]-1,d[2],b[0],b[1]);
     if(fin<=ini) return;
-    its.push({ ini:ini, fin:fin, tipo:tipoDe(r.tipo), titulo:r.titulo||'Sen título', lugar:r.lugar||'', descricion:r.descricion||'' });
+    its.push({ ini:ini, fin:fin, tipo:tipoDe(r.tipo), titulo:r.titulo||'Sen título', lugar:r.lugar||'', punto:parseInt(r.punto,10)||0, descricion:r.descricion||'' });
   });
   its.sort(function(x,y){ return x.ini-y.ini; });
   var k=0; its.forEach(function(it,i){ it.idx=i; if(it.tipo==='rotacion') it.rot=k++; });
@@ -256,7 +286,7 @@ function prepararPrograma(rows){
 }
 function prepararObradoiros(rows){
   return rows.map(function(r,i){
-    return { id:parseInt(r.id,10)||(i+1), nome:r.nome||('Obradoiro '+(i+1)), lugar:r.lugar||'', icona:r.icona||'',
+    return { id:parseInt(r.id,10)||(i+1), nome:r.nome||('Obradoiro '+(i+1)), lugar:r.lugar||'', icona:r.icona||'', punto:parseInt(r.punto,10)||0,
       obxectivos:r.obxectivos||'', contidos:r.contidos||'', materiais:r.materiais||r.actividades||'' };
   }).sort(function(a,b){ return a.id-b.id; });
 }
@@ -295,7 +325,7 @@ function revalidarUsuario(){
 /* ---------- rotación (cadrado latino) ---------- */
 function numObradoiros(){ return E.obr.length || 5; }
 function obradoiroDe(grupo,rot){ return ((grupo-1+rot) % numObradoiros())+1; }
-function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', icona:'', obxectivos:'', contidos:'', materiais:'' }; }
+function fichaObradoiro(id){ return E.obr.filter(function(o){ return o.id===id; })[0] || { id:id, nome:'Obradoiro '+id, lugar:'', punto:0, icona:'', obxectivos:'', contidos:'', materiais:'' }; }
 function gruposExistentes(){
   var s={}; E.part.forEach(function(p){ s[p.grupo]=1; });
   var l=Object.keys(s).map(Number).sort(function(a,b){ return a-b; });
@@ -313,6 +343,49 @@ function situacion(){
   return {tipo:'fin'};
 }
 function chaveSit(){ var s=situacion(); return s.tipo+(s.actual?s.actual.idx:'')+'-'+(s.seguinte?s.seguinte.idx:''); }
+
+
+/* ---------- plano esquemático do recinto (debuxo propio; os números van na columna «punto» da folla) ---------- */
+var PLANO_VB="0 0 594 845";
+var PLANO_PTS={"1": [237.6, 506.0], "2": [319.0, 360.8], "3": [275.0, 396.0], "4": [224.4, 404.8], "5": [118.8, 176.0], "6": [8.8, 114.4], "7": [378.4, 228.8], "8": [391.6, 356.4], "9": [382.8, 501.6]};
+var PLANO_FORMAS=[["5","<polygon class=\"__C__\" points=\"70.4,255.2 123.2,250.8 127.6,88.0 74.8,105.6\"/>"],["5","<polygon class=\"__C__\" points=\"121.3,250.2 165.0,242.0 137.6,96.6 136.3,96.9 134.8,88.8 134.3,86.3\"/>"],["","<polygon class=\"__C__\" points=\"181.8,74.0 184.2,91.8 338.2,70.4 333.1,33.9 332.7,31.2 163.4,54.8 165.9,72.8\"/>"],["7","<polygon class=\"__C__\" points=\"339.9,37.8 340.7,40.3 396.5,215.5 331.0,236.4 339.1,261.5 340.5,261.1 427.1,233.5 423.9,207.2 367.1,29.1 339.9,37.8\"/>"],["9","<polygon class=\"__C__\" points=\"382.4,531.7 379.2,506.9 460.2,496.5 455.5,460.1 339.0,475.0 337.5,475.2 345.4,536.5\"/>"],["9","<polygon class=\"__C__\" points=\"345.4,536.5 345.5,536.9 364.4,684.8 364.8,687.6 401.8,682.8 382.5,532.2\"/>"],["8","<polygon class=\"zona__O__\" points=\"349.9,285.4 348.1,285.5 358.7,423.4 358.7,424.5 359.4,434.0 434.2,428.2 434.2,427.3 422.8,279.8 349.9,285.4\"/>"],["4","<polygon class=\"__C__\" points=\"254.0,336.5 246.7,209.1 201.9,211.7 209.2,339.1 213.6,338.8\"/>"],["4","<polygon class=\"__C__\" points=\"202.4,334.4 255.2,334.4 255.2,462.0 202.4,462.0\"/>"],["3","<polygon class=\"__C__\" points=\"255.2,334.4 294.8,334.4 294.8,462.0 255.2,462.0\"/>"],["2","<polygon class=\"__C__\" points=\"335.5,379.6 332.8,332.0 293.6,334.2 296.3,381.9\"/>"],["2","<polygon class=\"__C__\" points=\"294.8,334.4 334.4,334.4 334.4,422.4 352.0,422.4 352.0,462.0 294.8,462.0\"/>"],["","<polygon class=\"__C__\" points=\"431.8,752.1 485.7,750.3 482.4,706.2 424.7,709.5 431.8,752.1\"/>"],["","<polygon class=\"__C__\" points=\"447.0,420.8 447.1,421.7 462.5,419.6 460.0,400.3 449.1,401.7 450.4,411.7 445.9,412.3 447.0,420.8\"/>"],["1","<polygon class=\"zona__O__\" points=\"220.0,475.2 264.0,475.2 268.4,528.0 215.6,528.0\"/>"]];
+var PLANO_FONDO="<path class=\"est\" stroke-width=\"33\" d=\"M598.4,-13.2 L580.8,228.8 L572.0,470.8 L558.8,668.8 L554.4,844.8\"/><path class=\"est\" stroke-width=\"17\" d=\"M580.8,787.6 L382.8,787.6 L308.0,712.8 L246.4,616.0 L193.6,572.0 L180.4,470.8 L180.4,184.8 L211.2,140.8 L246.4,140.8\"/><path class=\"est\" stroke-width=\"17\" d=\"M180.4,369.6 L162.8,369.6\"/><path class=\"camino\" d=\"M176.0,57.2 L88.0,79.2 L8.8,110.0 L-52.8,136.4\"/><g fill=\"#7fa57a\" opacity=\".5\"><circle cx=\"176.0\" cy=\"228.8\" r=\"22.0\"/><circle cx=\"61.6\" cy=\"294.8\" r=\"26.4\"/><circle cx=\"118.8\" cy=\"514.8\" r=\"26.4\"/><circle cx=\"294.8\" cy=\"624.8\" r=\"22.0\"/><circle cx=\"184.8\" cy=\"646.8\" r=\"26.4\"/><circle cx=\"413.6\" cy=\"624.8\" r=\"22.0\"/><circle cx=\"484.0\" cy=\"272.8\" r=\"17.6\"/><circle cx=\"35.2\" cy=\"426.8\" r=\"22.0\"/></g>";
+var PLANO_MARCAS="<g class=\"sc\"><line x1=\"266.2\" y1=\"465.5\" x2=\"288.2\" y2=\"465.5\"/><line x1=\"266.2\" y1=\"469.5\" x2=\"288.2\" y2=\"469.5\"/><line x1=\"266.2\" y1=\"473.4\" x2=\"288.2\" y2=\"473.4\"/><line x1=\"266.2\" y1=\"477.4\" x2=\"288.2\" y2=\"477.4\"/><line x1=\"266.2\" y1=\"481.4\" x2=\"288.2\" y2=\"481.4\"/></g><rect class=\"porta\" x=\"164.3\" y=\"199.3\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"164.3\" y=\"155.3\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"164.3\" y=\"115.7\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"357.7\" y=\"203.9\" width=\"15.0\" height=\"5.7\" rx=\"1\"/><rect class=\"porta\" x=\"344.7\" y=\"568.9\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"357.7\" y=\"459.1\" width=\"15.0\" height=\"5.7\" rx=\"1\"/><rect class=\"porta\" x=\"296.1\" y=\"459.1\" width=\"15.0\" height=\"5.7\" rx=\"1\"/><rect class=\"porta\" x=\"349.1\" y=\"434.7\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><g transform=\"translate(145.2 369.6)\"><rect class=\"park\" x=\"-15\" y=\"-15\" width=\"30\" height=\"30\" rx=\"5\"/><text class=\"parkt\">P</text></g><g transform=\"translate(272.8 140.8)\"><rect class=\"park\" x=\"-15\" y=\"-15\" width=\"30\" height=\"30\" rx=\"5\"/><text class=\"parkt\">P</text></g><g transform=\"translate(310.2 437.8)\"><rect class=\"ico2\" x=\"-12\" y=\"-12\" width=\"24\" height=\"24\" rx=\"4\"/><path class=\"cafe\" d=\"M-6 -3 H4 V3 a3 3 0 0 1 -3 3 H-3 a3 3 0 0 1 -3 -3 Z M4 -2 h2 a2.2 2.2 0 0 1 0 4.4 H4 M-4 -8 q1 -2 0 -3 M0 -8 q1 -2 0 -3\"/></g><path class=\"rota\" d=\"M580.8,787.6 L382.8,787.6 L308.0,712.8 L246.4,616.0 L193.6,572.0 L180.4,470.8 L180.4,184.8 L211.2,140.8 L246.4,140.8\"/><path class=\"rota\" d=\"M180.4,369.6 L162.8,369.6\"/><g transform=\"translate(382.8 787.6) rotate(180)\"><path class=\"seta\" d=\"M0,0 l-12,-9 v5 h-16 v8 h16 v5 z\"/></g>";
+function nomesDoPunto(n){
+  var s=[]; function add(x){ if(x&&s.indexOf(x)<0) s.push(x); }
+  E.obr.forEach(function(o){ if(o.punto===n) add(o.lugar); });
+  E.prog.forEach(function(i){ if(i.punto===n) add(i.lugar); });
+  return s;
+}
+function svgPlano(activo){
+  var f='';
+  PLANO_FORMAS.forEach(function(s){
+    var on=activo && s[0] && (' '+s[0]+' ').indexOf(' '+activo+' ')>=0;
+    f+=s[1].replace('__C__','ed'+(on?' on':'')).replace('__O__',on?' on':'');
+  });
+  var pts=Object.keys(PLANO_PTS).map(Number).sort(function(x,y){ return x-y; }).map(function(n){
+    var c=PLANO_PTS[n], on=(n===activo);
+    return '<g class="pt'+(on?' on':(activo?' apag':''))+(n===6?' apx':'')+'" transform="translate('+c[0]+' '+c[1]+')">'+(on?'<circle class="halo" r="20"/>':'')+'<circle class="c" r="17"/><text>'+n+'</text></g>';
+  }).join('');
+  return '<svg class="plano" viewBox="'+PLANO_VB+'" role="img" aria-label="Plano esquemático do recinto con puntos numerados" xmlns="http://www.w3.org/2000/svg">'+PLANO_FONDO+f+PLANO_MARCAS+pts+'</svg>';
+}
+function vistaPlano(n){
+  var v=h('div');
+  v.append(h('button',{class:'ligazon',type:'button',onclick:function(){ if(history.length>1) history.back(); else location.hash='#/inicio'; }},'← Volver'));
+  v.append(titulo('Plano do recinto'));
+  var nomes=n?nomesDoPunto(n):[];
+  if(n) v.append(h('p',null,h('strong',null,'Punto '+n),nomes.length?' · '+nomes.join(' · '):''));
+  var d=h('div'); d.innerHTML=svgPlano(n); v.append(d);
+  v.append(h('p',{class:'suave pequeno'},'Plano esquemático, sen escala. O norte está arriba. P: aparcamento. A frecha indica a entrada de vehículos. O punto 6 é aproximado. Fonte dos edificios: Dirección Xeral do Catastro.'));
+  var ul=h('ul',{class:'lenda'});
+  Object.keys(PLANO_PTS).map(Number).sort(function(x,y){ return x-y; }).forEach(function(k){ var nm=nomesDoPunto(k);
+    if(!nm.length && !PLANO_TODOS) return;
+    ul.append(h('li',{class:k===n?'on':null},h('span',{class:'num'},String(k)),nm.length?h('span',null,nm.join(' · ')):h('span',{class:'sen'},'Sen nome na folla'))); });
+  if(ul.children.length) v.append(h('h3',null,'Lugares'),ul);
+  return v;
+}
+var PLANO_TODOS=/[?&]plano=todos/.test(location.search);
+function ligazonPlano(n){ return n>0?h('a',{href:'#/plano/'+n,class:'ligazon'},'Ver no plano (punto '+n+')'):null; }
 
 /* ---------- iconas dos obradoiros (nome na columna «icona» da folla) ---------- */
 var ICONAS = {
@@ -401,7 +474,7 @@ function lineaObradoiro(it){
     h('div',null,
       h('strong',null,'O teu obradoiro: '+o.nome),
       o.lugar?h('span',{class:'pequeno'},'Lugar: '+o.lugar):null,
-      h('div',null,h('a',{href:'#/obradoiro/'+id,class:'ligazon'},'Ver a ficha'))));
+      h('div',null,h('a',{href:'#/obradoiro/'+id,class:'ligazon'},'Ver a ficha'),o.punto?' · ':null,ligazonPlano(o.punto))));
 }
 function tarxetaItem(it,rol){
   var t=ahora();
@@ -410,6 +483,7 @@ function tarxetaItem(it,rol){
   c.append(h('h3',null,it.titulo));
   c.append(h('div',{class:'suave'}, diaTexto(it.ini)+' · ', h('span',{class:'hora'},hhmm(it.ini)+'–'+hhmm(it.fin))));
   if(it.tipo==='xeral' && it.lugar) c.append(h('div',null,'Lugar: '+it.lugar));
+  if(it.tipo==='xeral' && it.punto) c.append(h('div',null,ligazonPlano(it.punto)));
   if(it.tipo==='rotacion') c.append(lineaObradoiro(it));
   if(it.descricion) c.append(h('p',{class:'pequeno'},it.descricion));
   if(rol==='actual'){
@@ -489,11 +563,12 @@ function liHorario(it,cg){
     var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
     var q=h('div',{class:'quenda'},icono(o,36,cg),
       h('div',null,h('strong',null,o.nome),o.lugar?h('div',{class:'pequeno'},'Lugar: '+o.lugar):null,
-        h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha')));
+        h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'),o.punto?h('div',null,ligazonPlano(o.punto)):null));
     c.append(h('div',{class:'pequeno suave'},it.titulo),q);
   } else {
     c.append(h('strong',null,it.titulo));
     if(it.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+it.lugar));
+    if(it.punto) c.append(h('div',{class:'pequeno'},ligazonPlano(it.punto)));
     if(it.descricion) c.append(h('div',{class:'pequeno'},it.descricion));
   }
   li.append(c); return li;
@@ -543,11 +618,12 @@ function vistaPrograma(){
     c.append(h('div',null,h('span',{class:'hora'},hhmm(it.ini)+'–'+hhmm(it.fin))));
     c.append(h('h3',null,it.titulo));
     if(it.tipo==='xeral'&&it.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+it.lugar));
+    if(it.tipo==='xeral'&&it.punto) c.append(h('div',{class:'pequeno'},ligazonPlano(it.punto)));
     if(it.tipo==='rotacion'){
       if(E.usuario){ var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
         var cg=corGrupo(E.usuario.grupo);
         c.append(h('div',{class:'obra fila',style:'border-left-color:'+cg},icono(o,40,cg),
-          h('div',null,h('strong',null,o.nome),h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha')))); }
+          h('div',null,h('strong',null,o.nome),h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'),o.punto?h('div',null,ligazonPlano(o.punto)):null))); }
       else c.append(h('p',{class:'suave pequeno'},'Obradoiro segundo o grupo. Introduce o teu código no inicio.'));
     }
     if(it.descricion) c.append(h('p',{class:'pequeno'},it.descricion));
@@ -577,6 +653,7 @@ function vistaObradoiros(){
     if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,o.id);
       if(q) corpo.append(h('div',{class:'pequeno suave'},'O teu grupo vai aquí na '+q.titulo.toLowerCase()+': '+diaTexto(q.ini).toLowerCase()+', '+hhmm(q.ini)+'–'+hhmm(q.fin))); }
     corpo.append(h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'));
+    if(o.punto) corpo.append(h('div',null,ligazonPlano(o.punto)));
     v.append(c);
   });
   return v;
@@ -585,7 +662,7 @@ function vistaFicha(id){
   var o=fichaObradoiro(id), v=h('div');
   v.append(h('a',{href:'#/obradoiros',class:'ligazon'},'← Todos os obradoiros'));
   v.append(h('div',{class:'fila',style:'margin:.2rem 0 .6rem'},icono(o,56),titulo(o.nome)));
-  if(o.lugar) v.append(h('p',null,'Lugar: '+o.lugar));
+  if(o.lugar) v.append(h('p',null,'Lugar: '+o.lugar,o.punto?h('br'):null,ligazonPlano(o.punto)));
   if(E.usuario){ var q=quendaDoGrupo(E.usuario.grupo,id);
     if(q) v.append(h('div',{class:'obra',style:'border-left-color:'+corGrupo(E.usuario.grupo)},h('strong',null,'Cando fai o teu grupo este obradoiro'),
       h('span',null,q.titulo+' · '+diaTexto(q.ini)+', '+hhmm(q.ini)+'–'+hhmm(q.fin)))); }
@@ -684,11 +761,12 @@ function vistaInfo(){
   E.info.forEach(function(i){
     if(au && aulaFila && i.titulo===aulaFila.titulo && /aula virtual|moodle/.test(norm(i.titulo))){ v.append(au); au=null; return; }
     v.append(h('section',{class:'tarxeta'},h('h3',null,i.titulo),i.texto?bloque(i.texto):null)); });
+  v.append(h('section',{class:'tarxeta'},h('h3',null,'Plano do recinto'),h('p',{class:'pequeno'},'Mapa esquemático da finca do CIFP A Granxa cos lugares das actividades.'),h('a',{class:'boton segundo',href:'#/plano'},'Abrir o plano')));
   var d=h('section',{class:'tarxeta'},h('h3',null,'Esta aplicación'));
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v0.8'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.1'));
   v.append(d);
   return v;
 }
@@ -704,6 +782,7 @@ function render(enfocar){
     case 'obradoiro': nodo=vistaFicha(parseInt(r.b,10)||1); break;
     case 'mural': nodo=vistaMural(); break;
     case 'info': nodo=vistaInfo(); break;
+    case 'plano': nodo=vistaPlano(parseInt(r.b,10)||0); break;
     default: r.a='inicio'; nodo=vistaInicio();
   }
   cont.replaceChildren(nodo);

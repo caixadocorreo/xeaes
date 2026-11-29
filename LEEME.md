@@ -51,3 +51,9 @@ O repositorio e as follas publicadas son accesibles a quen teña a ligazón: non
 
 ## Aula virtual (Moodle)
 Na pestana `info` engade unha fila con `titulo` = `Aula virtual` e, en `texto`, a ligazón ao curso (https://…). Se despois da ligazón escribes máis texto, ese texto substitúe a nota por defecto. Aparece como botón en Inicio e Info.
+
+## Plano do recinto
+O plano debuxa os edificios reais a partir dos datos do Catastro (Fonte: Dirección Xeral do Catastro). Ábreo en Info > «Abrir o plano», ou engade `?plano=todos` ao enderezo e vai a `#/plano` para ver a lenda cos puntos.
+Puntos: 1 cruceiro, 2 salón de actos (1º andar), 3 WC, 4 comedor (planta baixa), 5 aulario, 6 camiño do oeste (aproximado), 7 punta do L alongado, 8 campo de deportes, 9 edificio en L.
+- Nas pestanas `obradoiros` e `programa` engade unha columna `punto` co número (1 a 9). Onde haxa número aparece «Ver no plano».
+- Os nomes da lenda saen da columna `lugar` das filas que teñan `punto`.
