@@ -1,5 +1,5 @@
 /* Service worker: permite abrir a app sen conexión. Rede primeiro (revisando sempre se hai versión nova) e copia gardada de reserva. */
-var VERSION = 'obradoiros-v18';
+var VERSION = 'obradoiros-v19';
 var ARQUIVOS = ['./', 'index.html', 'config.js', 'datos-exemplo.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', function(e){

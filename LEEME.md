@@ -1,4 +1,4 @@
-# App da actividade de educación ambiental sen papel (v1.11)
+# App da actividade de educación ambiental sen papel (v1.12)
 
 Aplicación web móbil (PWA) para as Xornadas de educación ambiental sen papel, CIFP A Granxa, 2027. Os datos veñen de follas de Google publicadas como CSV; a app non necesita servidor.
 
@@ -49,6 +49,7 @@ As filas cuxo `titulo` empeza por `#` **non se amosan na app**; serven para conf
 | `#grupos` | Nomes separados por punto e coma, do grupo 1 ao 5. Exemplo: `Árbores; Rochas; Mamíferos; Peixes; Vexetais` | Os grupos móstranse como «Grupo 3 · Mamíferos». Se non existe, só o número. |
 | `#aviso` | Un texto breve | Cartel amarelo «Aviso da organización» arriba do Inicio. Baleiro ou sen fila: non se amosa. |
 | `#mural` | A pregunta do momento | Aparece destacada enriba da caixa do mural. Baleiro ou sen fila: non se amosa. |
+| `Subir fotos`, `Álbum de fotos` | Só a ligazón (`https://…`) | Tarxeta «Fotos das xornadas» no Mural. Non son filas reservadas con `#`, pero tampouco se amosan en Info. |
 
 ### `#acceso`
 - `pechado`: ninguén pode entrar co código nin publicar no mural. Inicio e Mural avisan de que o acceso abrirá ao comezo; Programa, Obradoiros, Plano e Info seguen visibles. Quen xa tiña un código gardado deixa de usalo mentres estea pechado (non se borra).
@@ -72,7 +73,8 @@ Que fai a app:
 - **Filtrar por grupo:** despregable con «Todas» e cada grupo. As achegas do teu grupo saen cunha barra azul e «O teu grupo».
 - **Modo proxección:** botón que abre unha pantalla completa con letra grande, unha achega cada vez (cambia cada 9 segundos, con botóns ‹ ›). Esc ou «Pechar» sae. Amosa todas as achegas, sen aplicar o filtro. Convén probalo no proxector real.
 - Os nomes dos grupos aplícanse ao amosar; o formulario segue recibindo «Grupo N».
-- Non se poden compartir imaxes no mural.
+- **Fotos das xornadas:** debaixo da caixa hai unha tarxeta con «Subir fotos» e «Ver o álbum» e o aviso «Ao subir fotos, comproba que as persoas que aparecen están de acordo.». Sae das filas `Subir fotos` e `Álbum de fotos` da pestana `info` (en `texto`, só a ligazón); se non existen, non se amosa. Esas filas non aparecen en Info. Só se ve co acceso aberto. A ligazón de subida é un cartafol de Nextcloud con «Solicitud de archivo» (só subir): quen sube non ve as fotos dos demais, e as persoas con conta engaden ao álbum as que queiran amosar.
+- Non se poden subir imaxes directamente ao mural.
 
 ## 7. Aula virtual (Moodle)
 Na pestana `info` engade unha fila con `titulo` = `Aula virtual` e, en `texto`, **só a ligazón** ao curso (`https://…`). O texto da tarxeta é fixo («Accede coa túa conta da Aula virtual do CFR de Vigo. Tes matrícula activa neste curso.») e calquera outro texto da cela ignórase. Aparece como botón en Inicio e Info.

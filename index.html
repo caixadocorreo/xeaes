@@ -849,6 +849,22 @@ async function publicar(texto){
   var propios=alm.ler('mural_propio',[]); propios.unshift({grupo:E.usuario.grupo,texto:texto,t:Date.now()});
   alm.gardar('mural_propio',propios.slice(0,50));
 }
+function ligazonFila(nomes){
+  var f=E.info.filter(function(i){ return nomes.indexOf(norm(i.titulo))>=0; })[0];
+  var m=f&&String(f.texto||'').match(/https?:\/\/\S+/);
+  return m?m[0]:null;
+}
+var NOMES_FOTOS=['subir fotos','album de fotos'];
+function tarxetaFotos(){
+  var sub=ligazonFila(['subir fotos']), ver=ligazonFila(['album de fotos']);
+  if(!sub&&!ver) return null;
+  var c=h('section',{class:'tarxeta'},h('h3',null,'Fotos das xornadas'));
+  var fila=h('div',{style:'display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0'});
+  if(sub) fila.append(h('a',{class:'boton',href:sub,target:'_blank',rel:'noopener noreferrer'},'Subir fotos'));
+  if(ver) fila.append(h('a',{class:'boton segundo',href:ver,target:'_blank',rel:'noopener noreferrer'},'Ver o álbum'));
+  c.append(fila,h('p',{class:'suave pequeno'},'Ao subir fotos, comproba que as persoas que aparecen están de acordo.'));
+  return c;
+}
 function vistaMural(){
   var v=h('div'); v.append(titulo('Mural colaborativo'));
   v.append(h('p',{class:'suave'},'Comparte un compromiso, unha idea ou unha reflexión coas persoas de todos os grupos.'));
@@ -874,6 +890,7 @@ function vistaMural(){
       pregunta,h('label',{for:'texto-mural'},'A achega do '+etiquetaGrupo(E.usuario.grupo)),ta,h('div',null,cont),h('div',null,bt),estado,
       h('p',{class:'suave pequeno'},'O mural é visible para todos os grupos. Non escribas datos persoais.')));
   }
+  if(accesoAberto()){ var fo=tarxetaFotos(); if(fo) v.append(fo); }
   var fm=E.filtroMural||'todas';
   var mkf=function(c,t){ return h('button',{type:'button','aria-pressed':String(fm===c),onclick:function(){ E.filtroMural=c; render(false); }},t); };
   var df=h('details',{class:'filtro'},h('summary',null,'Filtrar por grupo'),
@@ -927,6 +944,7 @@ function vistaInfo(){
   var v=h('div'); v.append(titulo('Información'));
   var au=tarxetaAula(), aulaFila=aulaVirtual();
   E.info.forEach(function(i){
+    if(NOMES_FOTOS.indexOf(norm(i.titulo))>=0) return;
     if(au && aulaFila && i.titulo===aulaFila.titulo && /aula virtual|moodle/.test(norm(i.titulo))){ v.append(au); au=null; return; }
     v.append(h('section',{class:'tarxeta'},h('h3',null,i.titulo),i.texto?bloque(i.texto):null)); });
   v.append(h('section',{class:'tarxeta'},h('h3',null,'Plano do recinto'),h('p',{class:'pequeno'},'Mapa esquemático da finca do CIFP A Granxa cos lugares das actividades.'),h('a',{class:'boton segundo',href:'#/plano'},'Abrir o plano')));
@@ -939,7 +957,7 @@ function vistaInfo(){
   var toques=[];
   d.append(h('p',{class:'suave pequeno versom',onclick:function(){
     var t=Date.now(); toques=toques.filter(function(x){ return t-x<3000; }); toques.push(t);
-    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.11'));
+    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.12'));
   var q=h('section',{class:'tarxeta'},h('h3',null,'Compartir a aplicación'),h('p',{class:'pequeno'},'Escanea o QR coa cámara do móbil para abrir a app.'),
     h('a',{href:'#/qr'},h('img',{class:'qr peq',src:'qr-app.svg',alt:'Código QR da aplicación'})));
   var qe=h('p',{role:'status',class:'suave pequeno'});
