@@ -67,6 +67,11 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-vi
 .conmuta{display:flex;gap:.5rem;margin:.2rem 0 .9rem}
 .conmuta button{flex:1;min-height:44px;padding:.4rem .8rem;border:2px solid var(--azul);border-radius:10px;background:#fff;color:var(--azul-escuro);font:inherit;font-weight:700;cursor:pointer}
 .conmuta button[aria-pressed=true]{background:var(--azul);color:#fff}
+.outro{margin:0 0 .9rem}.outro summary{cursor:pointer;font-weight:700;color:var(--azul-escuro);min-height:44px;display:flex;align-items:center}
+.escolla{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 .6rem}
+.escolla button{flex:1 1 40%;min-height:44px;padding:.4rem .6rem;border:2px solid var(--azul);border-radius:10px;background:#fff;color:var(--azul-escuro);font:inherit;font-weight:700;cursor:pointer}
+.escolla button[aria-pressed=true]{background:var(--azul);color:#fff}
+.lenda .num svg{width:18px;height:18px}
 .horario{list-style:none;margin:0 0 .9rem;padding:0;background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
 .horario li{display:grid;grid-template-columns:4.6rem 1fr;gap:.7rem;padding:.7rem .8rem;border-bottom:1px solid var(--linha);align-items:start}
 .horario li:last-child{border-bottom:0}
@@ -307,13 +312,34 @@ async function cargarTodo(){
   E.part = preparaParticipantes(R.participantes.rows);
   E.prog = prepararPrograma(R.programa.rows);
   E.obr  = prepararObradoiros(R.obradoiros.rows);
-  E.info = R.info.rows.filter(function(r){ return r.titulo||r.texto; });
+  E.cfgFolla={};
+  E.info = R.info.rows.filter(function(r){ return r.titulo||r.texto; }).filter(function(r){
+    var t=String(r.titulo||'').trim();
+    if(t.charAt(0)==='#'){ E.cfgFolla[norm(t.slice(1))]=String(r.texto||'').trim(); return false; }
+    return true;
+  });
+  E.acc=accesoAberto();
   E.cargado=true;
   revalidarUsuario();
   actualizarCabeceira();
   render(false);
 }
+function accesoAberto(){
+  var v=norm((E.cfgFolla&&E.cfgFolla.acceso)||'');
+  if(!v||v==='aberto') return true;
+  if(v==='pechado') return false;
+  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ t]+(\d{1,2}):(\d{2})/);
+  if(!m) return true;
+  return ahora()>=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime();
+}
+function nomeGrupo(g){
+  var l=String((E.cfgFolla&&E.cfgFolla.grupos)||'').split(';').map(function(x){ return x.trim(); });
+  return l[(parseInt(g,10)||0)-1]||'';
+}
+function etiquetaGrupo(g){ var n=nomeGrupo(g); return 'Grupo '+g+(n?' · '+n:''); }
 function revalidarUsuario(){
+  if(!accesoAberto()){ E.usuario=null; return; }
+  if(!E.usuario) E.usuario=alm.ler('usuario',null);
   if(!E.usuario) return;
   if(E.orixe.participantes==='erro' || !E.part.length) return;
   var k=clave(E.usuario.codigo);
@@ -348,11 +374,13 @@ function chaveSit(){ var s=situacion(); return s.tipo+(s.actual?s.actual.idx:'')
 /* ---------- plano esquemático do recinto (debuxo propio; os números van na columna «punto» da folla) ---------- */
 var PLANO_VB="0 0 594 845";
 var PLANO_PTS={"1": [237.6, 506.0], "2": [319.0, 360.8], "3": [275.0, 396.0], "4": [224.4, 404.8], "5": [118.8, 176.0], "6": [8.8, 114.4], "7": [378.4, 228.8], "8": [391.6, 356.4], "9": [382.8, 501.6]};
-var PLANO_FORMAS=[["5","<polygon class=\"__C__\" points=\"70.4,255.2 123.2,250.8 127.6,88.0 74.8,105.6\"/>"],["5","<polygon class=\"__C__\" points=\"121.3,250.2 165.0,242.0 137.6,96.6 136.3,96.9 134.8,88.8 134.3,86.3\"/>"],["","<polygon class=\"__C__\" points=\"181.8,74.0 184.2,91.8 338.2,70.4 333.1,33.9 332.7,31.2 163.4,54.8 165.9,72.8\"/>"],["7","<polygon class=\"__C__\" points=\"339.9,37.8 340.7,40.3 396.5,215.5 331.0,236.4 339.1,261.5 340.5,261.1 427.1,233.5 423.9,207.2 367.1,29.1 339.9,37.8\"/>"],["9","<polygon class=\"__C__\" points=\"382.4,531.7 379.2,506.9 460.2,496.5 455.5,460.1 339.0,475.0 337.5,475.2 345.4,536.5\"/>"],["9","<polygon class=\"__C__\" points=\"345.4,536.5 345.5,536.9 364.4,684.8 364.8,687.6 401.8,682.8 382.5,532.2\"/>"],["8","<polygon class=\"zona__O__\" points=\"349.9,285.4 348.1,285.5 358.7,423.4 358.7,424.5 359.4,434.0 434.2,428.2 434.2,427.3 422.8,279.8 349.9,285.4\"/>"],["4","<polygon class=\"__C__\" points=\"254.0,336.5 246.7,209.1 201.9,211.7 209.2,339.1 213.6,338.8\"/>"],["4","<polygon class=\"__C__\" points=\"202.4,334.4 255.2,334.4 255.2,462.0 202.4,462.0\"/>"],["3","<polygon class=\"__C__\" points=\"255.2,334.4 294.8,334.4 294.8,462.0 255.2,462.0\"/>"],["2","<polygon class=\"__C__\" points=\"335.5,379.6 332.8,332.0 293.6,334.2 296.3,381.9\"/>"],["2","<polygon class=\"__C__\" points=\"294.8,334.4 334.4,334.4 334.4,422.4 352.0,422.4 352.0,462.0 294.8,462.0\"/>"],["","<polygon class=\"__C__\" points=\"431.8,752.1 485.7,750.3 482.4,706.2 424.7,709.5 431.8,752.1\"/>"],["","<polygon class=\"__C__\" points=\"447.0,420.8 447.1,421.7 462.5,419.6 460.0,400.3 449.1,401.7 450.4,411.7 445.9,412.3 447.0,420.8\"/>"],["1","<polygon class=\"zona__O__\" points=\"220.0,475.2 264.0,475.2 268.4,528.0 215.6,528.0\"/>"]];
+var PLANO_FORMAS=[["5","<polygon class=\"__C__\" points=\"70.4,250.8 158.4,250.8 158.4,92.4 70.4,92.4\"/>"],["","<polygon class=\"__C__\" points=\"181.8,74.0 184.2,91.8 338.2,70.4 333.1,33.9 332.7,31.2 163.4,54.8 165.9,72.8\"/>"],["7","<polygon class=\"__C__\" points=\"339.9,37.8 340.7,40.3 396.5,215.5 331.0,236.4 339.1,261.5 340.5,261.1 427.1,233.5 423.9,207.2 367.1,29.1 339.9,37.8\"/>"],["9","<polygon class=\"__C__\" points=\"382.4,531.7 379.2,506.9 460.2,496.5 455.5,460.1 339.0,475.0 337.5,475.2 345.4,536.5\"/>"],["9","<polygon class=\"__C__\" points=\"345.4,536.5 345.5,536.9 364.4,684.8 364.8,687.6 401.8,682.8 382.5,532.2\"/>"],["8","<polygon class=\"zona__O__\" points=\"349.9,285.4 348.1,285.5 358.7,423.4 358.7,424.5 359.4,434.0 434.2,428.2 434.2,427.3 422.8,279.8 349.9,285.4\"/>"],["4","<polygon class=\"__C__\" points=\"254.0,336.5 246.7,209.1 201.9,211.7 209.2,339.1 213.6,338.8\"/>"],["4","<polygon class=\"__C__\" points=\"202.4,334.4 255.2,334.4 255.2,462.0 202.4,462.0\"/>"],["3","<polygon class=\"__C__\" points=\"255.2,334.4 294.8,334.4 294.8,462.0 255.2,462.0\"/>"],["2","<polygon class=\"__C__\" points=\"335.5,379.6 332.8,332.0 293.6,334.2 296.3,381.9\"/>"],["2","<polygon class=\"__C__\" points=\"294.8,334.4 334.4,334.4 334.4,422.4 352.0,422.4 352.0,462.0 294.8,462.0\"/>"],["","<polygon class=\"__C__\" points=\"431.8,752.1 485.7,750.3 482.4,706.2 424.7,709.5 431.8,752.1\"/>"],["","<polygon class=\"__C__\" points=\"447.0,420.8 447.1,421.7 462.5,419.6 460.0,400.3 449.1,401.7 450.4,411.7 445.9,412.3 447.0,420.8\"/>"],["1","<polygon class=\"zona__O__\" points=\"220.0,475.2 264.0,475.2 268.4,528.0 215.6,528.0\"/>"]];
 var PLANO_FONDO="<path class=\"est\" stroke-width=\"33\" d=\"M598.4,-13.2 L580.8,228.8 L572.0,470.8 L558.8,668.8 L554.4,844.8\"/><path class=\"est\" stroke-width=\"17\" d=\"M580.8,787.6 L382.8,787.6 L308.0,712.8 L246.4,616.0 L193.6,572.0 L180.4,470.8 L180.4,184.8 L211.2,140.8 L246.4,140.8\"/><path class=\"est\" stroke-width=\"17\" d=\"M180.4,369.6 L162.8,369.6\"/><path class=\"camino\" d=\"M176.0,57.2 L88.0,79.2 L8.8,110.0 L-52.8,136.4\"/><g fill=\"#7fa57a\" opacity=\".5\"><circle cx=\"176.0\" cy=\"228.8\" r=\"22.0\"/><circle cx=\"61.6\" cy=\"294.8\" r=\"26.4\"/><circle cx=\"118.8\" cy=\"514.8\" r=\"26.4\"/><circle cx=\"294.8\" cy=\"624.8\" r=\"22.0\"/><circle cx=\"184.8\" cy=\"646.8\" r=\"26.4\"/><circle cx=\"413.6\" cy=\"624.8\" r=\"22.0\"/><circle cx=\"484.0\" cy=\"272.8\" r=\"17.6\"/><circle cx=\"35.2\" cy=\"426.8\" r=\"22.0\"/></g>";
-var PLANO_MARCAS="<g class=\"sc\"><line x1=\"266.2\" y1=\"465.5\" x2=\"288.2\" y2=\"465.5\"/><line x1=\"266.2\" y1=\"469.5\" x2=\"288.2\" y2=\"469.5\"/><line x1=\"266.2\" y1=\"473.4\" x2=\"288.2\" y2=\"473.4\"/><line x1=\"266.2\" y1=\"477.4\" x2=\"288.2\" y2=\"477.4\"/><line x1=\"266.2\" y1=\"481.4\" x2=\"288.2\" y2=\"481.4\"/></g><rect class=\"porta\" x=\"164.3\" y=\"199.3\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"164.3\" y=\"155.3\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"164.3\" y=\"115.7\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"357.7\" y=\"203.9\" width=\"15.0\" height=\"5.7\" rx=\"1\"/><rect class=\"porta\" x=\"344.7\" y=\"568.9\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><rect class=\"porta\" x=\"357.7\" y=\"459.1\" width=\"15.0\" height=\"5.7\" rx=\"1\"/><rect class=\"porta\" x=\"296.1\" y=\"459.1\" width=\"15.0\" height=\"5.7\" rx=\"1\"/><rect class=\"porta\" x=\"349.1\" y=\"434.7\" width=\"5.7\" height=\"15.0\" rx=\"1\"/><g transform=\"translate(145.2 369.6)\"><rect class=\"park\" x=\"-15\" y=\"-15\" width=\"30\" height=\"30\" rx=\"5\"/><text class=\"parkt\">P</text></g><g transform=\"translate(272.8 140.8)\"><rect class=\"park\" x=\"-15\" y=\"-15\" width=\"30\" height=\"30\" rx=\"5\"/><text class=\"parkt\">P</text></g><g transform=\"translate(310.2 437.8)\"><rect class=\"ico2\" x=\"-12\" y=\"-12\" width=\"24\" height=\"24\" rx=\"4\"/><path class=\"cafe\" d=\"M-6 -3 H4 V3 a3 3 0 0 1 -3 3 H-3 a3 3 0 0 1 -3 -3 Z M4 -2 h2 a2.2 2.2 0 0 1 0 4.4 H4 M-4 -8 q1 -2 0 -3 M0 -8 q1 -2 0 -3\"/></g><path class=\"rota\" d=\"M580.8,787.6 L382.8,787.6 L308.0,712.8 L246.4,616.0 L193.6,572.0 L180.4,470.8 L180.4,184.8 L211.2,140.8 L246.4,140.8\"/><path class=\"rota\" d=\"M180.4,369.6 L162.8,369.6\"/><g transform=\"translate(382.8 787.6) rotate(180)\"><path class=\"seta\" d=\"M0,0 l-12,-9 v5 h-16 v8 h16 v5 z\"/></g>";
-function nomesDoPunto(n){
+var PLANO_MARCAS="<g class=\"sc\"><line x1=\"266.2\" y1=\"465.5\" x2=\"288.2\" y2=\"465.5\"/><line x1=\"266.2\" y1=\"469.5\" x2=\"288.2\" y2=\"469.5\"/><line x1=\"266.2\" y1=\"473.4\" x2=\"288.2\" y2=\"473.4\"/><line x1=\"266.2\" y1=\"477.4\" x2=\"288.2\" y2=\"477.4\"/><line x1=\"266.2\" y1=\"481.4\" x2=\"288.2\" y2=\"481.4\"/></g><rect class=\"porta\" x=\"150.9\" y=\"199.5\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(-90.0 158.4 202.4)\"/><rect class=\"porta\" x=\"150.9\" y=\"159.9\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(-90.0 158.4 162.8)\"/><rect class=\"porta\" x=\"150.9\" y=\"120.3\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(-90.0 158.4 123.2)\"/><rect class=\"porta\" x=\"345.8\" y=\"30.6\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(162.3 353.3 33.5)\"/><rect class=\"porta\" x=\"343.0\" y=\"573.1\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(82.7 350.5 576.0)\"/><rect class=\"porta\" x=\"357.7\" y=\"468.7\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(172.7 365.2 471.6)\"/><rect class=\"porta\" x=\"296.1\" y=\"459.1\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(180.0 303.6 462.0)\"/><rect class=\"porta\" x=\"344.5\" y=\"439.3\" width=\"15.0\" height=\"5.7\" rx=\"1\" transform=\"rotate(90.0 352.0 442.2)\"/><g transform=\"translate(145.2 369.6)\"><rect class=\"park\" x=\"-15\" y=\"-15\" width=\"30\" height=\"30\" rx=\"5\"/><text class=\"parkt\">P</text></g><g transform=\"translate(272.8 140.8)\"><rect class=\"park\" x=\"-15\" y=\"-15\" width=\"30\" height=\"30\" rx=\"5\"/><text class=\"parkt\">P</text></g><g transform=\"translate(310.2 437.8)\"><rect class=\"ico2\" x=\"-12\" y=\"-12\" width=\"24\" height=\"24\" rx=\"4\"/><path class=\"cafe\" d=\"M-6 -3 H4 V3 a3 3 0 0 1 -3 3 H-3 a3 3 0 0 1 -3 -3 Z M4 -2 h2 a2.2 2.2 0 0 1 0 4.4 H4 M-4 -8 q1 -2 0 -3 M0 -8 q1 -2 0 -3\"/></g><path class=\"rota\" d=\"M580.8,787.6 L382.8,787.6 L308.0,712.8 L246.4,616.0 L193.6,572.0 L180.4,470.8 L180.4,184.8 L211.2,140.8 L246.4,140.8\"/><path class=\"rota\" d=\"M180.4,369.6 L162.8,369.6\"/><g transform=\"translate(382.8 787.6) rotate(180)\"><path class=\"seta\" d=\"M0,0 l-12,-9 v5 h-16 v8 h16 v5 z\"/></g>";
+var PLANO_FIXOS={3:'WC (planta baixa do edificio principal)'};
+function nomesDoPunto(n,semFixos){
   var s=[]; function add(x){ if(x&&s.indexOf(x)<0) s.push(x); }
+  if(!semFixos && PLANO_FIXOS[n]) add(PLANO_FIXOS[n]);
   E.obr.forEach(function(o){ if(o.punto===n) add(o.lugar); });
   E.prog.forEach(function(i){ if(i.punto===n) add(i.lugar); });
   return s;
@@ -378,10 +406,15 @@ function vistaPlano(n){
   var d=h('div'); d.innerHTML=svgPlano(n); v.append(d);
   v.append(h('p',{class:'suave pequeno'},'Plano esquemático, sen escala. O norte está arriba. P: aparcamento. A frecha indica a entrada de vehículos. O punto 6 é aproximado. Fonte dos edificios: Dirección Xeral do Catastro.'));
   var ul=h('ul',{class:'lenda'});
-  Object.keys(PLANO_PTS).map(Number).sort(function(x,y){ return x-y; }).forEach(function(k){ var nm=nomesDoPunto(k);
+  Object.keys(PLANO_PTS).map(Number).sort(function(x,y){ return x-y; }).forEach(function(k){ var nm=nomesDoPunto(k,true);
     if(!nm.length && !PLANO_TODOS) return;
     ul.append(h('li',{class:k===n?'on':null},h('span',{class:'num'},String(k)),nm.length?h('span',null,nm.join(' · ')):h('span',{class:'sen'},'Sen nome na folla'))); });
   if(ul.children.length) v.append(h('h3',null,'Lugares'),ul);
+  var sv=h('ul',{class:'lenda'});
+  sv.append(h('li',{class:n===3?'on':null},h('span',{class:'num'},'3'),h('span',null,PLANO_FIXOS[3])));
+  var cf=h('span',{class:'num'}); cf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M12 3v3"/></svg>';
+  sv.append(h('li',null,cf,h('span',null,'Zona de descanso con máquinas de café e auga')));
+  v.append(h('h3',null,'Servizos'),sv);
   return v;
 }
 var PLANO_TODOS=/[?&]plano=todos/.test(location.search);
@@ -412,7 +445,7 @@ function icono(o,tam,cor){
 
 /* ---------- compoñentes ---------- */
 function insignia(g,tam){
-  return h('span',{class:'chip-grupo',style:'background:'+corGrupo(g),'aria-label':'Grupo '+g}, 'Grupo '+g);
+  return h('span',{class:'chip-grupo',style:'background:'+corGrupo(g),'aria-label':etiquetaGrupo(g)}, etiquetaGrupo(g));
 }
 function bloque(texto){
   if(!texto) return h('p',{class:'baleiro'},'Por completar');
@@ -509,7 +542,9 @@ function vistaInicio(){
   v.append(selo);
   v.append(titulo('Inicio'));
   if(E.avisoUsuario){ v.append(h('p',{class:'erro',role:'alert'},E.avisoUsuario)); }
-  if(!E.usuario){
+  if(!E.usuario && !accesoAberto()){
+    v.append(h('section',{class:'tarxeta'},h('h3',null,'Acceso por código'),h('p',null,'O acceso por código abrirase ao comezo das xornadas. O teu código entregarase no cruceiro.')));
+  }else if(!E.usuario){
     var erro=h('p',{class:'erro',role:'alert'});
     var inp=h('input',{type:'text',id:'codigo',autocomplete:'off',autocapitalize:'characters',spellcheck:'false',placeholder:'Exemplo: ECO-07'});
     var f=h('form',{onsubmit:function(ev){
@@ -526,7 +561,7 @@ function vistaInicio(){
     var g=E.usuario.grupo;
     v.append(h('section',{class:'tarxeta'},h('div',{class:'fila'},
       h('span',{class:'insignia',style:'background:'+corGrupo(g),'aria-hidden':'true'},String(g)),
-      h('div',null,h('h3',{style:'margin:0'},'O teu grupo: Grupo '+g),h('div',{class:'suave pequeno'},'Código '+E.usuario.codigo),
+      h('div',null,h('h3',{style:'margin:0'},'O teu grupo: '+etiquetaGrupo(g)),h('div',{class:'suave pequeno'},'Código '+E.usuario.codigo),
         h('button',{class:'ligazon',type:'button',onclick:function(){ if(confirm('Queres cambiar de código?')){ E.usuario=null; alm.borrar('usuario'); render(true); } }},'Cambiar código')))));
   }
   var a=avisoDatos('programa'); if(a) v.append(a);
@@ -545,6 +580,7 @@ function vistaInicio(){
 }
 function entrar(txt){
   var k=clave(txt);
+  if(!accesoAberto()) return 'O acceso por código aínda non está aberto.';
   if(!k) return 'Escribe o teu código.';
   if(E.orixe.participantes==='erro'||!E.part.length) return 'Aínda non se descargou a lista de códigos. Conéctate a internet e inténtao de novo.';
   var p=E.part.filter(function(x){ return x.k===k; })[0];
@@ -553,14 +589,14 @@ function entrar(txt){
 }
 
 /* horario persoal: todo o que lle afecta ao grupo, con cada quenda substituída polo seu obradoiro */
-function liHorario(it,cg){
+function liHorario(it,cg,g){
   var t=ahora(), actual=it.ini.getTime()<=t&&t<it.fin.getTime();
   var li=h('li',{class:(actual?'actual ':'')+(it.tipo==='descanso'?'descanso':'')});
   li.append(h('span',{class:'hora'},hhmm(it.ini)+'–'+hhmm(it.fin)));
   var c=h('div');
   if(actual) c.append(h('span',{class:'etiqueta agora'},'Agora'));
   if(it.tipo==='rotacion'){
-    var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
+    var o=fichaObradoiro(obradoiroDe(g,it.rot));
     var q=h('div',{class:'quenda'},icono(o,36,cg),
       h('div',null,h('strong',null,o.nome),o.lugar?h('div',{class:'pequeno'},'Lugar: '+o.lugar):null,
         h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'),o.punto?h('div',null,ligazonPlano(o.punto)):null));
@@ -573,12 +609,13 @@ function liHorario(it,cg){
   }
   li.append(c); return li;
 }
-function vistaHorarioGrupo(){
-  var v=h('div'), cg=corGrupo(E.usuario.grupo), ultimo=null, ul=null;
-  v.append(h('p',{class:'suave pequeno'},'Horario do Grupo '+E.usuario.grupo+' (código '+E.usuario.codigo+')'));
+function vistaHorarioGrupo(g,allea){
+  var v=h('div'), cg=corGrupo(g), ultimo=null, ul=null;
+  v.append(h('p',{class:'suave pequeno'},'Horario do '+etiquetaGrupo(g)+(allea?'':' (código '+E.usuario.codigo+')')));
+  if(allea) v.append(h('p',{class:'pequeno',style:'background:var(--aviso);color:var(--aviso-tinta);padding:.5rem .7rem;border-radius:8px'},'Só estás vendo o horario deste grupo. Non cambia o teu grupo.'));
   E.prog.forEach(function(it){
     if(!ultimo||!mismoDia(ultimo,it.ini)){ v.append(h('h3',{class:'dia'},diaTexto(it.ini))); ul=h('ul',{class:'horario'}); v.append(ul); }
-    ultimo=it.ini; ul.append(liHorario(it,cg));
+    ultimo=it.ini; ul.append(liHorario(it,cg,g));
   });
   return v;
 }
@@ -602,11 +639,17 @@ function vistaPrograma(){
   var v=h('div'); v.append(titulo('Programa'));
   var a=avisoDatos('programa'); if(a) v.append(a);
   if(!E.prog.length && !a) v.append(h('div',{class:'tarxeta'},h('p',{class:'baleiro'},'O programa aínda non está publicado.')));
-  if(E.usuario && E.prog.length){
-    var modo=E.vistaProg||'meu';
-    var mk=function(clave,texto){ return h('button',{type:'button','aria-pressed':String(modo===clave),onclick:function(){ E.vistaProg=clave; render(false); }},texto); };
-    v.append(h('div',{class:'conmuta',role:'group','aria-label':'Tipo de horario'},mk('meu','O meu grupo'),mk('todo','Todo')));
-    if(modo==='meu'){ v.append(vistaHorarioGrupo()); return v; }
+  var modo=E.vistaProg||(E.usuario?'meu':'todo');
+  if(modo==='meu' && !E.usuario) modo='todo';
+  if(E.prog.length && accesoAberto()){
+    var mk=function(clave,texto,cl){ return h('button',{type:'button','aria-pressed':String(modo===clave),onclick:function(){ E.vistaProg=clave; render(false); }},texto); };
+    if(E.usuario) v.append(h('div',{class:'conmuta',role:'group','aria-label':'Tipo de horario'},mk('meu','O meu grupo'),mk('todo','Todo')));
+    var dg=h('details',{class:'outro'},h('summary',null,'Ver o horario doutro grupo'),
+      h('div',{class:'escolla',role:'group','aria-label':'Escoller grupo'},gruposExistentes().map(function(g){ return mk('g:'+g,etiquetaGrupo(g)); })));
+    if(modo.indexOf('g:')===0 || !E.usuario) dg.open=true;
+    v.append(dg);
+    if(modo.indexOf('g:')===0){ v.append(vistaHorarioGrupo(parseInt(modo.slice(2),10),true)); return v; }
+    if(modo==='meu'){ v.append(vistaHorarioGrupo(E.usuario.grupo,false)); return v; }
   }
   var t=ahora(), ultimo=null;
   E.prog.forEach(function(it){
@@ -620,7 +663,7 @@ function vistaPrograma(){
     if(it.tipo==='xeral'&&it.lugar) c.append(h('div',{class:'pequeno'},'Lugar: '+it.lugar));
     if(it.tipo==='xeral'&&it.punto) c.append(h('div',{class:'pequeno'},ligazonPlano(it.punto)));
     if(it.tipo==='rotacion'){
-      if(E.usuario){ var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
+      if(E.usuario && accesoAberto()){ var o=fichaObradoiro(obradoiroDe(E.usuario.grupo,it.rot));
         var cg=corGrupo(E.usuario.grupo);
         c.append(h('div',{class:'obra fila',style:'border-left-color:'+cg},icono(o,40,cg),
           h('div',null,h('strong',null,o.nome),h('a',{href:'#/obradoiro/'+o.id,class:'ligazon'},'Ver a ficha'),o.punto?h('div',null,ligazonPlano(o.punto)):null))); }
@@ -634,7 +677,7 @@ function vistaPrograma(){
     var grupos=gruposExistentes();
     var cab=h('tr',null,h('th',{scope:'col'},'Grupo'),q.map(function(x,i){ return h('th',{scope:'col'},'Q'+(i+1),h('br'),h('span',{class:'pequeno'},p2(x.ini.getDate())+'/'+p2(x.ini.getMonth()+1)+' '+hhmm(x.ini))); }));
     var filas=grupos.map(function(g){
-      return h('tr',{class:(E.usuario&&E.usuario.grupo===g)?'meu':null},h('th',{scope:'row'},'G'+g),q.map(function(x){ return h('td',null,'O'+obradoiroDe(g,x.rot)); }));
+      return h('tr',{class:(E.usuario&&E.usuario.grupo===g)?'meu':null},h('th',{scope:'row'},'G'+g,nomeGrupo(g)?h('br'):null,nomeGrupo(g)?h('span',{class:'pequeno'},nomeGrupo(g)):null),q.map(function(x){ return h('td',null,'O'+obradoiroDe(g,x.rot)); }));
     });
     v.append(h('details',null,h('summary',null,'Cadro de rotación de todos os grupos'),
       h('div',{class:'rolda'},h('table',null,h('caption',{class:'pequeno suave'},'G = grupo, Q = quenda, O = obradoiro'),h('thead',null,cab),h('tbody',null,filas)))));
@@ -732,7 +775,7 @@ function vistaMural(){
   if(!(CFG.formulario&&CFG.formulario.url)) v.append(h('p',{class:'pequeno',style:'background:var(--aviso);color:var(--aviso-tinta);padding:.5rem .7rem;border-radius:8px'},'Modo proba: as achegas só se ven neste móbil.'));
   var estado=h('p',{role:'status'});
   if(!E.usuario){
-    v.append(h('section',{class:'tarxeta'},h('p',null,'Para publicar, introduce primeiro o teu código no inicio.'),h('a',{href:'#/inicio',class:'boton segundo'},'Ir ao inicio')));
+    v.append(h('section',{class:'tarxeta'},h('p',null,accesoAberto()?'Para publicar, introduce primeiro o teu código no inicio.':'A publicación abrirase ao comezo das xornadas.'),accesoAberto()?h('a',{href:'#/inicio',class:'boton segundo'},'Ir ao inicio'):null));
   }else{
     var ta=h('textarea',{id:'texto-mural',maxlength:'280'});
     var cont=h('span',{class:'suave pequeno'},'0 / 280');
@@ -745,7 +788,7 @@ function vistaMural(){
         setTimeout(function(){ bt.disabled=false; },8000); }
       catch(e){ estado.className='erro'; estado.textContent='Non se puido enviar. Revisa a conexión; o texto consérvase para que o intentes de novo.'; bt.disabled=false; }
     }},
-      h('label',{for:'texto-mural'},'A achega do Grupo '+E.usuario.grupo),ta,h('div',null,cont),h('div',null,bt),estado));
+      h('label',{for:'texto-mural'},'A achega do '+etiquetaGrupo(E.usuario.grupo)),ta,h('div',null,cont),h('div',null,bt),estado));
   }
   v.append(h('div',{class:'fila',style:'justify-content:space-between;margin:.6rem 0'},h('h3',{style:'margin:0'},'Achegas'),
     h('button',{class:'boton segundo',type:'button',onclick:async function(){ await cargarMural(); pintarMural(); }},'Actualizar')));
@@ -766,7 +809,7 @@ function vistaInfo(){
   d.append(h('p',{class:'pequeno'},'Para telo sempre á man, engádea á pantalla de inicio desde o menú do navegador. Despois dunha primeira carga con conexión, o programa e as fichas tamén se ven sen cobertura.'));
   d.append(h('ul',{class:'lista pequeno'},['participantes','programa','obradoiros','info'].map(function(n){ return h('li',null,n.charAt(0).toUpperCase()+n.slice(1)+': '+etiquetaOrixe(E.orixe[n])); })));
   d.append(h('button',{class:'boton segundo',type:'button',onclick:function(){ cargarTodo(); }},'Actualizar datos'));
-  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.1'));
+  d.append(h('p',{class:'suave pequeno'},'Prototipo v1.3'));
   v.append(d);
   return v;
 }
@@ -806,6 +849,8 @@ function tick(){
     var a=+e.getAttribute('data-ini'), b=+e.getAttribute('data-fin');
     e.style.width=Math.max(0,Math.min(100,(t-a)/(b-a)*100))+'%';
   });
+  var ac=accesoAberto();
+  if(E.cargado && ac!==E.acc){ E.acc=ac; revalidarUsuario(); render(false); return; }
   var r=ruta().a;
   if(chaveSit()!==E.chaveSit && (r==='inicio'||r==='programa'||r==='')) render(false);
 }
