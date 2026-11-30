@@ -786,22 +786,32 @@ function postsDeFilas(filas){
   return filas.slice(1).filter(function(r){ return (r[iT]||'').trim() && !(iA>=0 && (r[iA]||'').trim()); })
     .map(function(r){ return { hora:horaCelda(r[0]), grupo:/^organiz/.test(norm(r[iG]||''))?-1:(parseInt((r[iG]||'').replace(/\D/g,''),10)||0), texto:r[iT].trim() }; }).reverse();
 }
+function textosDeFilas(filas){
+  var o={}; if(!filas.length) return o;
+  var cab=filas[0].map(norm);
+  var iT=cab.findIndex(function(x){ return /texto|achega|mensaxe|mensaje|comentario/.test(x); }); if(iT<0) iT=2;
+  filas.slice(1).forEach(function(r){ var t=(r[iT]||'').trim(); if(t) o[t]=1; });
+  return o;
+}
 async function cargarMural(){
   var url=URLS.mural;
   if(!url){ E.mural={orixe:'demo',posts:(DEMO.mural||[]).map(function(m){ return {hora:m.hora||'',grupo:parseInt(m.grupo,10)||0,texto:m.texto}; })}; return; }
   try{
     var r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error('http');
     var filas=parseCSV(await r.text()); alm.gardar('cache_mural',filas);
-    E.mural={orixe:'rede',posts:postsDeFilas(filas)};
+    E.mural={orixe:'rede',posts:postsDeFilas(filas),textos:textosDeFilas(filas)};
   }catch(e){
     var c=alm.ler('cache_mural',null);
-    E.mural=c?{orixe:'cache',posts:postsDeFilas(c)}:{orixe:'erro',posts:[]};
+    E.mural=c?{orixe:'cache',posts:postsDeFilas(c),textos:textosDeFilas(c)}:{orixe:'erro',posts:[]};
   }
 }
 function postsVisibles(){
   var propios=alm.ler('mural_propio',[]);
-  var existentes={}; E.mural.posts.forEach(function(p){ existentes[p.texto]=1; });
-  var novos=propios.filter(function(p){ return !existentes[p.texto]; }).map(function(p){ return {hora:hhmm(new Date(p.t)),grupo:p.grupo,texto:p.texto}; });
+  var textos=E.mural.textos||{}, visibles={}; E.mural.posts.forEach(function(p){ visibles[p.texto]=1; });
+  var confirma=!!(CFG.formulario&&CFG.formulario.url)&&E.mural.orixe==='rede';
+  /* Se o texto xa está na folla (mesmo agochado), a copia local descártase: agochar na folla tamén o agocha no móbil de quen o fixo. */
+  var novos=propios.filter(function(p){ var t=(p.texto||'').trim(); return !textos[t]&&!visibles[t]; })
+    .map(function(p){ return {hora:hhmm(new Date(p.t)),grupo:p.grupo,texto:p.texto,pendente:confirma}; });
   return novos.concat(E.mural.posts);
 }
 function postsFiltrados(){
@@ -818,7 +828,7 @@ function pintarMural(){
   ps.forEach(function(p){
     var meu=E.usuario&&p.grupo&&p.grupo===(esOrg()?-1:E.usuario.grupo);
     cont.append(h('article',{class:'achega'+(meu?' propia':'')},
-      h('div',null,p.grupo?insignia(p.grupo):h('span',{class:'suave pequeno'},'Sen grupo'),' ',h('span',{class:'suave pequeno'},p.hora),meu?h('span',{class:'suave pequeno'},esOrg()?' · Organización':' · O teu grupo'):null),
+      h('div',null,p.grupo?insignia(p.grupo):h('span',{class:'suave pequeno'},'Sen grupo'),' ',h('span',{class:'suave pequeno'},p.hora),meu?h('span',{class:'suave pequeno'},esOrg()?' · Organización':' · O teu grupo'):null,p.pendente?h('span',{class:'suave pequeno'},' · Pendente de confirmar'):null),
       h('p',null,p.texto)));
   });
 }
@@ -1029,7 +1039,7 @@ function vistaInfo(){
   var toques=[];
   d.append(h('p',{class:'suave pequeno versom',onclick:function(){
     var t=Date.now(); toques=toques.filter(function(x){ return t-x<3000; }); toques.push(t);
-    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.14'));
+    if(toques.length>=5){ toques=[]; E.probaAberto=true; render(false); } }},'Prototipo v1.15'));
   var q=h('section',{class:'tarxeta'},h('h3',null,'Compartir a aplicación'),h('p',{class:'pequeno'},'Escanea o QR coa cámara do móbil para abrir a app.'),
     h('a',{href:'#/qr'},h('img',{class:'qr peq',src:'qr-app.svg',alt:'Código QR da aplicación'})));
   var qe=h('p',{role:'status',class:'suave pequeno'});

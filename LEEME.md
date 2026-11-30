@@ -1,4 +1,4 @@
-# App da actividade de educación ambiental sen papel (v1.14)
+# App da actividade de educación ambiental sen papel (v1.15)
 
 Aplicación web móbil (PWA) para as Xornadas de educación ambiental sen papel, CIFP A Granxa, 2027. Os datos veñen de follas de Google publicadas como CSV; a app non necesita servidor.
 
@@ -75,8 +75,10 @@ Engade á pestana `participantes` os códigos da organización (por exemplo `ORG
 3. En `config.js`: `formulario.url` é a ligazón do formulario cambiando `viewform` por `formResponse`; `campoGrupo` e `campoTexto` son os `entry.NNNN` das dúas preguntas.
 4. Na folla de respostas engade unha columna chamada `Agochar` (ou `Ocultar`): calquera marca nunha fila oculta esa achega no mural.
 5. Publica a pestana de respostas como CSV e pon a ligazón en `urls.mural`.
+6. Comproba que o formulario acepta respostas sen iniciar sesión: «Aceptando respostas» activado, sen «Recoller enderezos de correo» nin «Limitar a unha resposta», e sen restrición á organización. Proba a abrilo nunha xanela de incógnito: non debe pedir sesión. Se o pide, os envíos da app fallan sen avisar.
 
 Que fai a app:
+- Cada achega enviada gárdase tamén no móbil de quen a fai, para velo ao instante. Mentres non apareza na folla, ve a marca «Pendente de confirmar». Cando chega á folla (ou se a agochas con `Agochar`), a copia local descártase soa. Se unha marca non desaparece tras uns minutos, o envío probablemente fallou: revisa o formulario.
 - O mural recárgase soo mentres está aberto (cada 30 segundos, ou o valor de `refrescoMuralSegundos` en `config.js`). Google pode tardar uns minutos en publicar as respostas.
 - Baixo a caixa hai un aviso de privacidade fixo: «O mural é visible para todos os grupos. Non escribas datos persoais.»
 - **Filtrar por grupo:** despregable con «Todas» e cada grupo. As achegas do teu grupo saen cunha barra azul e «O teu grupo».
