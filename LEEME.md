@@ -1,4 +1,4 @@
-# App da actividade de educación ambiental sen papel (v1.13)
+# App da actividade de educación ambiental sen papel (v1.14)
 
 Aplicación web móbil (PWA) para as Xornadas de educación ambiental sen papel, CIFP A Granxa, 2027. Os datos veñen de follas de Google publicadas como CSV; a app non necesita servidor.
 
@@ -28,7 +28,7 @@ Sube todos á raíz do repositorio. **Se falta algún dos logos ou das fontes, a
 ## 3. Datos na folla de Google
 1. Sube `folla-modelo.xlsx` a Drive e ábreo como folla de Google.
 2. Pestanas e columnas (non cambies os nomes das cabeceiras):
-   - `participantes`: `codigo`, `grupo` (só códigos, nunca nomes).
+   - `participantes`: `codigo`, `grupo` (só códigos, nunca nomes). Para a organización, `grupo` = `organizacion` (ver sección 5 bis).
    - `programa`: `data` (AAAA-MM-DD), `inicio`, `fin` (HH:MM), `tipo`, `titulo`, `lugar`, `descricion`, e opcionalmente `punto`.
      `tipo` = `rotacion` para as quendas dos obradoiros, `xeral` para o resto, `descanso` ou `pausa` para descansos.
      **Pon exactamente unha fila `rotacion` por quenda (5 en total), non unha por obradoiro.** A orde das quendas no tempo decide que obradoiro toca a cada grupo.
@@ -59,6 +59,15 @@ As filas cuxo `titulo` empeza por `#` **non se amosan na app**; serven para conf
 
 ## 5. Códigos e grupos
 Abre `admin.html`, xera os 50 códigos (ou pega os teus), copia o resultado e pégao na pestana `participantes`. Para un código tardío, usa a sección 3 do administrador ou engade unha fila á folla co grupo que teña menos persoas.
+
+## 5 bis. Acceso da organización
+Engade á pestana `participantes` os códigos da organización (por exemplo `ORG-01`, `ORG-02`, `ORG-03`) con `grupo` = `organizacion`. Quen entre con eles:
+- **Entra aínda co acceso pechado.** No Inicio, o cartón «Acceso por código» ten un despregable «Acceso da organización» co formulario de código.
+- Non pertence a ningún grupo: Programa mostra «Todo» e o despregable para ver o horario de calquera grupo; non ten «O meu horario».
+- **Publica no mural como «Organización»** (o formulario recibe «Organización» na columna do grupo).
+- Ve en Info o **Panel da organización**: estado do acceso (pechado, aberto ou canto falta), comprobacións da folla (participantes 50, 5 grupos de 10, 5 quendas `rotacion`, 5 obradoiros con lugar e punto, ligazóns da Aula virtual, formulario, mural e fotos) e atallos: actualizar datos, modo proba, proxección do mural e QR.
+- Os códigos de organización non contan como participantes nin forman parte dos grupos.
+- Non é seguridade real: o código está na folla publicada.
 
 ## 6. Mural
 1. Crea un formulario de Google con dúas preguntas: `Grupo` e `Texto` (resposta curta e parágrafo).
